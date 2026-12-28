@@ -1,0 +1,842 @@
+{
+"dalton": {
+"ad": "John Dalton by Thomas Phillips, 1835.jpg",
+"lis": "Public domain",
+"kim": "Thomas Phillips"
+},
+"thomson": {
+"ad": "J.J Thomson.jpg",
+"lis": "Public domain",
+"kim": "Not Mentioned"
+},
+"rutherford": {
+"ad": "Sir Ernest Rutherford LCCN2014716719 - restoration1.jpg",
+"lis": "Public domain",
+"kim": "Bain News Service, publisher Restored by: Bammesk"
+},
+"bohr": {
+"ad": "Niels Bohr.jpg",
+"lis": "Public domain",
+"kim": "The American Institute of Physics credits the photo [1] to AB Lagrelius &amp; We"
+},
+"schrodinger": {
+"ad": "Erwin Schrödinger - Narodowe Archiwum Cyfrowe (1-E-939).jpg",
+"lis": "Public domain",
+"kim": "Unknown author Unknown author"
+},
+"mendeleyev": {
+"ad": "Dmitri Mendeleev.jpg",
+"lis": "Public domain",
+"kim": "Original: Unknown author Unknown author Upload: Germansociety2014"
+},
+"lewis": {
+"ad": "Gilbert Newton Lewis photo by Johan Hagemeyer.jpg",
+"lis": "CC BY 4.0",
+"kim": "Johan Hagemeyer"
+},
+"arrhenius": {
+"ad": "Arrhenius2.jpg",
+"lis": "Public domain",
+"kim": "Photogravure Meisenbach Riffarth &amp; Co. Leipzig."
+},
+"altin": {
+"ad": "Gold-crystals.jpg",
+"lis": "CC BY-SA 3.0 de",
+"kim": "Alchemist-hp ( talk ) www.pse-mendelejew.de"
+},
+"bakir": {
+"ad": "NatCopper.jpg",
+"lis": "CC BY-SA 3.0",
+"kim": "Native_Copper_Macro_Digon3.jpg : “Jonathan Zander ( Digon3 )\" derivative work: M"
+},
+"sodyum": {
+"ad": "Na (Sodium).jpg",
+"lis": "CC BY-SA 3.0",
+"kim": "The original uploader was Dnn87 at English Wikipedia ."
+},
+"kukurt": {
+"ad": "Sulfur - El Desierto mine, San Pablo de Napa, Daniel Campos Province, Potosí, Bolivia.jpg",
+"lis": "CC BY-SA 4.0",
+"kim": "Ivar Leidus"
+},
+"demir": {
+"ad": "Iron electrolytic and 1cm3 cube.jpg",
+"lis": "FAL",
+"kim": "Alchemist-hp ( talk ) ( www.pse-mendelejew.de )"
+},
+"magnezyum": {
+"ad": "CSIRO ScienceImage 2893 Crystalised magnesium.jpg",
+"lis": "CC BY 3.0",
+"kim": "Mark Fergus, CSIRO"
+},
+"aluminyum": {
+"ad": "Aluminium-4.jpg",
+"lis": "CC BY 3.0",
+"kim": "Unknown author Unknown author"
+},
+"cinko": {
+"ad": "Zinc fragment sublimed and 1cm3 cube.jpg",
+"lis": "FAL",
+"kim": "Alchemist-hp ( talk ) ( www.pse-mendelejew.de )"
+},
+"civa": {
+"ad": "Pouring liquid mercury bionerd.jpg",
+"lis": "CC BY 3.0",
+"kim": "Bionerd"
+},
+"brom": {
+"ad": "Bromine vial in acrylic cube.jpg",
+"lis": "CC BY-SA 3.0 de",
+"kim": "Alchemist-hp ( pse-mendelejew.de )"
+},
+"klor": {
+"ad": "Chlorine in bottle.jpg",
+"lis": "CC BY-SA 3.0",
+"kim": "W. Oelen"
+},
+"gumus": {
+"ad": "Silver crystal.jpg",
+"lis": "CC BY-SA 3.0 de",
+"kim": "Alchemist-hp ( talk ) ( www.pse-mendelejew.de )"
+},
+"kalay": {
+"ad": "Sn-Alpha-Beta.jpg",
+"lis": "CC BY-SA 3.0 de",
+"kim": "Alchemist-hp ( talk ) ( www.pse-mendelejew.de )"
+},
+"kursun": {
+"ad": "Lead electrolytic and 1cm3 cube.jpg",
+"lis": "FAL",
+"kim": "Alchemist-hp ( talk ) ( www.pse-mendelejew.de )"
+},
+"potasyum": {
+"ad": "Purified potassium metal in a glass ampoule showing dendritic crystals.jpg",
+"lis": "CC BY-SA 4.0",
+"kim": "AdvancedTinkering"
+},
+"tuz": {
+"ad": "Rock salt (halitite) (Billianwala Salt Member, Salt Range Formation, Ediacaran to Lower Cambrian; Khewra Salt Mine, Salt Range, Pakistan) 14.jpg",
+"lis": "CC BY 2.0",
+"kim": "James St. John"
+},
+"halit": {
+"ad": "Halit (NaCl) - Kopalnia soli Wieliczka, Polska.jpg",
+"lis": "CC BY-SA 4.0",
+"kim": "Lech Darski"
+},
+"kirectasi": {
+"ad": "ElTorcal0408.jpg",
+"lis": "CC BY-SA 4.0",
+"kim": "Fernando Domínguez Cerejido"
+},
+"kirecsu": {
+"ad": "Calcium hydroxide.jpg",
+"lis": "Public domain",
+"kim": "Picture taken by w:User:Walkerma in June 2005."
+},
+"sabun": {
+"ad": "Handmade soap cropped and simplified.jpg",
+"lis": "CC BY 2.5",
+"kim": "Malene Thyssen , simplified by HLHJ"
+},
+"bal": {
+"ad": "Runny hunny.jpg",
+"lis": "Public domain",
+"kim": "Scott Bauer, USDA ARS"
+},
+"zeytinyagi": {
+"ad": "Oliven V1.jpg",
+"lis": "CC BY-SA 4.0",
+"kim": "Poyraz 72"
+},
+"buz": {
+"ad": "Ice cubes openphoto.jpg",
+"lis": "CC BY-SA 2.5",
+"kim": "Darren Hester"
+},
+"duduklu": {
+"ad": "Pressure cooker.jpg",
+"lis": "CC BY-SA 3.0",
+"kim": ""
+},
+"yoltuz": {
+"ad": "Sneeuwschuiver.jpg",
+"lis": "CC BY-SA 2.5",
+"kim": "Jeroen Kransen , Netherlands"
+},
+"sis": {
+"ad": "A foggy winter morning.jpg",
+"lis": "CC BY-SA 4.0",
+"kim": "Abdul Momin"
+},
+"ayran": {
+"ad": "Fresh ayran.jpg",
+"lis": "CC BY-SA 3.0",
+"kim": "Mavigogun"
+},
+"cay": {
+"ad": "Turkish tea2.jpg",
+"lis": "CC BY-SA 2.0",
+"kim": "henribergius"
+},
+"diyaliz": {
+"ad": "Hemodialysismachine.jpg",
+"lis": "CC BY-SA 3.0",
+"kim": ""
+},
+"huni": {
+"ad": "Scheidetrichter zwei Phasen brauner Hintergrund.png",
+"lis": "CC BY-SA 4.0",
+"kim": "HaJo88"
+},
+"beher": {
+"ad": "Beakers.jpg",
+"lis": "CC BY-SA 2.5",
+"kim": ""
+},
+"erlen": {
+"ad": "250 mL Erlenmeyer flask.jpg",
+"lis": "CC BY-SA 4.0",
+"kim": "Pilarbini"
+},
+"mezur": {
+"ad": "Different types of graduated cylinder- 10ml, 25ml, 50ml and 100 ml graduated cylinder.jpg",
+"lis": "CC BY-SA 4.0",
+"kim": "Praphai Donphaimueang"
+},
+"balonjoje": {
+"ad": "Brand volumetric flask 100ml.jpg",
+"lis": "CC BY-SA 3.0",
+"kim": "Lucasbosch"
+},
+"pas": {
+"ad": "Rust on iron.jpg",
+"lis": "CC BY-SA 3.0",
+"kim": "Laitr Keiows"
+},
+"alev": {
+"ad": "Large bonfire.jpg",
+"lis": "CC BY-SA 3.0",
+"kim": "Fir0002"
+},
+"grafit": {
+"ad": "Graphite-233436.jpg",
+"lis": "CC BY-SA 3.0",
+"kim": "Robert M. Lavinsky"
+},
+"stm": {
+"ad": "Atomic resolution Au100.JPG",
+"lis": "Public domain",
+"kim": "Erwinrossen"
+},
+"azot": {
+"ad": "Liquidnitrogen.jpg",
+"lis": "CC BY-SA 2.0",
+"kim": "Cory Doctorow aka gruntzoki on Flickr"
+},
+"sut": {
+"ad": "Glass of Milk (33657535532).jpg",
+"lis": "CC BY 2.0",
+"kim": "NIAID"
+},
+"celik": {
+"ad": "Арматурный прокат.jpg",
+"lis": "CC BY-SA 4.0",
+"kim": "ArcelorMittal Kryvyi Rih"
+},
+"hooke": {
+"ad": "Portrait of a Mathematician 1680c.jpg",
+"lis": "Public domain",
+"kim": "Mary Beale"
+},
+"leeuwen": {
+"ad": "Anthonie van Leeuwenhoek (1632-1723). Natuurkundige te Delft Rijksmuseum SK-A-957.jpeg",
+"lis": "Public domain",
+"kim": "Jan Verkolje"
+},
+"soganhucre": {
+"ad": "Cells from a red onion epidermal peel.tif",
+"lis": "CC BY-SA 3.0",
+"kim": "Adrian J. Hunter"
+},
+"ecoli": {
+"ad": "E coli at 10000x, original.jpg",
+"lis": "Public domain",
+"kim": "Photo by Eric Erbe, digital colorization by Christopher Pooley, both of USDA, AR"
+},
+"yogurtbak": {
+"ad": "Lactobacillus sp 01.png",
+"lis": "Public domain",
+"kim": "Photo Credit: Janice Carr Content Providers(s): CDC/Dr. Mike Miller"
+},
+"siyano": {
+"ad": "CSIRO ScienceImage 4203 A bluegreen algae species Cylindrospermum sp under magnification.jpg",
+"lis": "CC BY 3.0",
+"kim": "Willem van Aken, CSIRO"
+},
+"amip": {
+"ad": "Amoeba proteus with many pseudopodia.jpg",
+"lis": "CC BY-SA 4.0",
+"kim": "SmallRex"
+},
+"paramesyum": {
+"ad": "Paramecium.jpg",
+"lis": "CC BY-SA 3.0",
+"kim": "Barfooz at the English Wikipedia ."
+},
+"oglena": {
+"ad": "Euglena sociabilis 433143410.jpg",
+"lis": "CC BY 4.0",
+"kim": "Petr Knotek"
+},
+"maya": {
+"ad": "Saccharomyces cerevisiae SEM.jpg",
+"lis": "CC BY 3.0",
+"kim": "Mogana Das Murtey and Patchamuthu Ramasamy"
+},
+"kuf": {
+"ad": "Penicillium Pengo.jpg",
+"lis": "CC BY-SA 3.0",
+"kim": ""
+},
+"sapkali": {
+"ad": "Sparrige Schüppling (Pholiota squarrosa).jpg",
+"lis": "CC BY 3.0",
+"kim": "Holger Krisp"
+},
+"franklin": {
+"ad": "Rosalind Franklin (retouched).jpg",
+"lis": "CC BY-SA 4.0",
+"kim": "MRC Laboratory of Molecular Biology"
+},
+"crick": {
+"ad": "Francis Crick crop.jpg",
+"lis": "CC BY 2.5",
+"kim": "Francis_Crick.png : Photo: Marc Lieberman, per ticket:2015100910022707 derivativ"
+},
+"linne": {
+"ad": "Carl von Linné, 1707-1778, botanist, professor (Alexander Roslin) - Nationalmuseum - 15723 (cropped).tif",
+"lis": "Public domain",
+"kim": "Alexander Roslin"
+},
+"mendel": {
+"ad": "Gregor Mendel 2.jpg",
+"lis": "Public domain",
+"kim": "Unknown author Unknown author"
+},
+"fleming": {
+"ad": "Synthetic Production of Penicillin TR1468.jpg",
+"lis": "Public domain",
+"kim": "Official photographer"
+},
+"karyotip": {
+"ad": "NHGRI human male karyotype.png",
+"lis": "Public domain",
+"kim": "Courtesy: National Human Genome Research Institute"
+},
+"sperm": {
+"ad": "Sperm-egg.jpg",
+"lis": "Public domain",
+"kim": "Unknown author Unknown author"
+},
+"kraliceari": {
+"ad": "Apis mellifera scutellata 1355021.jpg",
+"lis": "Public domain",
+"kim": "Scott Bauer, USDA Agricultural Research Service"
+},
+"erkekari": {
+"ad": "Drone bee (32-image macro stack).jpg",
+"lis": "CC BY-SA 4.0",
+"kim": "Guillaume Pelletier"
+},
+"hidra": {
+"ad": "Hydra-Foto.jpg",
+"lis": "Public domain",
+"kim": "Flatters &amp; Co. (photograph)"
+},
+"denizyildizi": {
+"ad": "Asterias rubens.jpg",
+"lis": "CC BY-SA 4.0",
+"kim": "Hans Hillewaert"
+},
+"patates": {
+"ad": "Patates.jpg",
+"lis": "Public domain",
+"kim": "Scott Bauer, USDA ARS"
+},
+"egrelti": {
+"ad": "SoriDicksonia.jpg",
+"lis": "CC BY-SA 3.0",
+"kim": ""
+},
+"planarya": {
+"ad": "Dugesia subtentaculata 1.jpg",
+"lis": "CC BY-SA 3.0",
+"kim": "Eduard Solà"
+},
+"ishihara": {
+"ad": "Ishihara 9.svg",
+"lis": "Public domain",
+"kim": "Shinobu Ishihara"
+},
+"cekirge": {
+"ad": "American Bird Grasshopper.jpg",
+"lis": "CC BY 3.0",
+"kim": "http://www.birdphotos.com"
+},
+"kurbaga": {
+"ad": "Marsh frog (Pelophylax ridibundus) Nazilli.jpg",
+"lis": "CC BY-SA 4.0",
+"kim": "Charles J. Sharp"
+},
+"yilan": {
+"ad": "Grass snake (Natrix natrix) Pieniny.jpg",
+"lis": "CC BY-SA 4.0",
+"kim": "Charles J. Sharp"
+},
+"kartal": {
+"ad": "015 Wild Golden Eagle in flight at Pfyn-Finges (Switzerland) Photo by Giles Laurent.jpg",
+"lis": "CC BY-SA 4.0",
+"kim": "Giles Laurent"
+},
+"cayir": {
+"ad": "Blumenwiese bei Obermaiselstein05.jpg",
+"lis": "Public domain",
+"kim": "Nikater"
+},
+"tavsan": {
+"ad": "European hare ( Lepus europaeus).jpg",
+"lis": "CC BY-SA 4.0",
+"kim": "Nagusb"
+},
+"kurt": {
+"ad": "Eurasian wolf 2.jpg",
+"lis": "CC BY-SA 4.0",
+"kim": "User:Mas3cf"
+},
+"ayi": {
+"ad": "2010-kodiak-bear-1.jpg",
+"lis": "CC BY-SA 3.0",
+"kim": "Yathin S Krishnappa"
+},
+"karga": {
+"ad": "Hooded Crow (Corvus cornix) City Park, Skopje, North Macedonia.jpg",
+"lis": "CC BY-SA 4.0",
+"kim": "Chuck Homler d/b/a Focus On Wildlife"
+},
+"yarasa": {
+"ad": "Big-eared-townsend-fledermaus.jpg",
+"lis": "Public domain",
+"kim": "PD-USGov, exact author unknown"
+},
+"penguen": {
+"ad": "SGI-2016-South Georgia (Fortuna Bay)–King penguin (Aptenodytes patagonicus) 04.jpg",
+"lis": "CC BY-SA 4.0",
+"kim": "Godot13"
+},
+"yunus": {
+"ad": "Tursiops truncatus 01.jpg",
+"lis": "Public domain",
+"kim": "NASA"
+},
+"ornitorenk": {
+"ad": "Duck-billed platypus (Ornithorhynchus anatinus) Scottsdale.jpg",
+"lis": "CC BY-SA 4.0",
+"kim": "Charles J. Sharp"
+},
+"devekusu": {
+"ad": "Struthio camelus - Etosha 2014 (3).jpg",
+"lis": "CC BY-SA 4.0",
+"kim": "Yathin S Krishnappa"
+},
+"katir": {
+"ad": "Pack Mules Waiting (15755930793).jpg",
+"lis": "Public domain",
+"kim": "Pacific Southwest Region 5"
+},
+"at": {
+"ad": "Nokota Horses cropped.jpg",
+"lis": "CC BY-SA 3.0",
+"kim": "Nokota_Horses.jpg : François Marchal derivative work: Dana boomer ( talk )"
+},
+"esek": {
+"ad": "Donkey in Clovelly, North Devon, England.jpg",
+"lis": "Public domain",
+"kim": "Adrian Pingstone"
+},
+"balikkartali": {
+"ad": "Osprey Perched Snag Heislerville.jpg",
+"lis": "CC BY-SA 4.0",
+"kim": "Chuck Homler / Focus On Wildlife"
+},
+"fitoplankton": {
+"ad": "Mixed phytoplankton community 2.png",
+"lis": "Public domain",
+"kim": "University of Rhode Island/Stephanie Anderson"
+},
+"zooplankton": {
+"ad": "Веслоногие ракообразные разных видов.jpg",
+"lis": "CC BY-SA 4.0",
+"kim": "Andrei Savitsky"
+},
+"sazan": {
+"ad": "Cyprinus carpio 2008 G1 (cropped).jpg",
+"lis": "CC BY-SA 3.0",
+"kim": "George Chernilevsky"
+},
+"turna": {
+"ad": "Esox lucius ZOO 1.jpg",
+"lis": "CC BY-SA 3.0",
+"kim": "Jik jik"
+},
+"sazlik": {
+"ad": "Phragmites australis1.jpg",
+"lis": "CC BY-SA 3.0",
+"kim": ""
+},
+"flamingo": {
+"ad": "010 Greater flamingos male and female in the Camargue during mating season Photo by Giles Laurent.jpg",
+"lis": "CC BY-SA 4.0",
+"kim": "Giles Laurent"
+},
+"yagmurormani": {
+"ad": "Aerial view of the Amazon Rainforest.jpg",
+"lis": "CC BY-SA 2.0",
+"kim": "lubasi"
+},
+"kelaynak": {
+"ad": "Northern Bald Ibis Geronticus eremita (8470600428).jpg",
+"lis": "CC BY-SA 2.0",
+"kim": "Len Worthington"
+},
+"gunespaneli": {
+"ad": "Dji fly 20230602 13826 PM 27 1719032149374 photo optimized.jpg",
+"lis": "CC BY-SA 4.0",
+"kim": "Wikipedeon"
+},
+"geridonusum": {
+"ad": "NEA recycling bins, Orchard Road.JPG",
+"lis": "CC BY 2.5",
+"kim": "Terence Ong"
+},
+"nisasta": {
+"ad": "Cornstarch mixed with water.jpg",
+"lis": "CC BY-SA 3.0",
+"kim": "Picasa author kalaya"
+},
+"bocek": {
+"ad": "Coleoptera collage.png",
+"lis": "CC BY-SA 3.0",
+"kim": "Bugboy52.40"
+},
+"yagsise": {
+"ad": "Olive oil from Oneglia.jpg",
+"lis": "CC BY-SA 4.0",
+"kim": "Lemone"
+},
+"yumurta": {
+"ad": "Huevo frito.jpg",
+"lis": "CC BY-SA 4.0",
+"kim": "Horacio Cambeiro"
+},
+"ekmek": {
+"ad": "Korb mit Brötchen.JPG",
+"lis": "CC BY-SA 3.0",
+"kim": "3268zauber"
+},
+"yogurt": {
+"ad": "Joghurt.jpg",
+"lis": "CC BY-SA 3.0",
+"kim": "No machine-readable author provided. Rainer Zenz assumed (based on copyright cla"
+},
+"hamur": {
+"ad": "Sourdough Bread Loaf.jpg",
+"lis": "CC BY 4.0",
+"kim": "Agelaia"
+},
+"pamuk": {
+"ad": "CottonPlant.JPG",
+"lis": "Public domain",
+"kim": ""
+},
+"filiz": {
+"ad": "Sunflower seedlings.jpg",
+"lis": "CC BY-SA 3.0",
+"kim": ""
+},
+"tursu": {
+"ad": "Pickle.jpg",
+"lis": "Public domain",
+"kim": "Renee Comet (photographer)"
+},
+"timsah": {
+"ad": "NileCrocodile.jpg",
+"lis": "CC BY-SA 2.0",
+"kim": "Dewet"
+},
+"kertenkele": {
+"ad": "Lacerta viridis - male 01.JPG",
+"lis": "CC BY-SA 4.0",
+"kim": "Uoaei1"
+},
+"semender": {
+"ad": "Salamandra salamandra MHNT 1.jpg",
+"lis": "CC BY-SA 4.0",
+"kim": "Didier Descouens"
+},
+"kopekbaligi": {
+"ad": "White shark.jpg",
+"lis": "CC BY 2.5",
+"kim": "Pterantula (Terry Goss) at en.wikipedia"
+},
+"kaplica": {
+"ad": "Aerial image of Grand Prismatic Spring (view from the south).jpg",
+"lis": "CC BY-SA 4.0",
+"kim": "Carsten Steger"
+},
+"kuyruk": {
+"ad": "Amanita muscaria fruit bodies.jpg",
+"lis": "CC BY 2.5",
+"kim": ""
+},
+"kopekkurt": {
+"ad": "Lengthy body Kanni.jpg",
+"lis": "CC BY-SA 4.0",
+"kim": "Crkuberan"
+},
+"kedi": {
+"ad": "Siam lilacpoint.jpg",
+"lis": "CC BY-SA 3.0",
+"kim": "Karin Langner-Bahmann , upload von Martin Bahmann"
+},
+"levrek": {
+"ad": "Morone saxatilis SI2.jpg",
+"lis": "Public domain",
+"kim": "D Ross Robertson"
+},
+"denizanasi": {
+"ad": "Aurelia aurita (Cnidaria) Luc Viatour.jpg",
+"lis": "CC BY-SA 3.0",
+"kim": "Luc Viatour"
+},
+"van": {
+"ad": "STS079-781-53.jpg",
+"lis": "Public domain",
+"kim": ""
+},
+"ari": {
+"ad": "Apis mellifera Western honey bee.jpg",
+"lis": "CC BY-SA 2.5",
+"kim": "Andreas Trepte"
+},
+"alg": {
+"ad": "NSW seabed 1.JPG",
+"lis": "CC BY-SA 3.0",
+"kim": "Toby Hudson"
+},
+"bezelye": {
+"ad": "Doperwt rijserwt peulen Pisum sativum.jpg",
+"lis": "CC BY-SA 3.0",
+"kim": "Rasbak"
+},
+"ghs_yanici": {
+"ad": "GHS-pictogram-flamme.svg",
+"lis": "Public domain",
+"kim": "Unknown author Unknown author"
+},
+"ghs_yakici": {
+"ad": "GHS-pictogram-rondflam.svg",
+"lis": "Public domain",
+"kim": "Unknown author Unknown author"
+},
+"ghs_patlayici": {
+"ad": "GHS-pictogram-explos.svg",
+"lis": "Public domain",
+"kim": "Unknown author Unknown author"
+},
+"ghs_toksik": {
+"ad": "GHS-pictogram-skull.svg",
+"lis": "Public domain",
+"kim": "Unknown author Unknown author"
+},
+"ghs_asindirici": {
+"ad": "GHS-pictogram-acid.svg",
+"lis": "Public domain",
+"kim": "Unknown author Unknown author"
+},
+"ghs_cevre": {
+"ad": "GHS-pictogram-pollu.svg",
+"lis": "Public domain",
+"kim": "Unknown author Unknown author"
+},
+"radyoaktif": {
+"ad": "Radiation warning symbol 3.svg",
+"lis": "CC BY 2.5",
+"kim": "No machine-readable author provided. Liquid 2003 assumed (based on copyright cla"
+},
+"metafazi": {
+"ad": "MetaphaseIF.jpg",
+"lis": "Public domain",
+"kim": "Roy van Heesbeen"
+},
+"anafazi": {
+"ad": "Anaphase IF.jpg",
+"lis": "Public domain",
+"kim": "Roy van Heesbeen"
+},
+"telofazi": {
+"ad": "TelophaseIF.jpg",
+"lis": "Public domain",
+"kim": "Roy van Heesbeen"
+},
+"profazi": {
+"ad": "ProphaseIF.jpg",
+"lis": "Public domain",
+"kim": "Roy van Heesbeen"
+},
+"lmitoz": {
+"ad": "Onion root mitosis.jpg",
+"lis": "CC BY-SA 3.0",
+"kim": "staticd"
+},
+"peaf": {
+"ad": "Doperwt rijserwt bloemen Pisum sativum.jpg",
+"lis": "CC BY-SA 3.0",
+"kim": "Rasbak"
+},
+"limonk": {
+"ad": "Lemon-Whole-Split.jpg",
+"lis": "Public domain",
+"kim": "Evan-Amos"
+},
+"cinkoh": {
+"ad": "Zn reaction with HCl.JPG",
+"lis": "Public domain",
+"kim": "Chemicalinterest"
+},
+"turnusol": {
+"ad": "Litmus paper.JPG",
+"lis": "Public domain",
+"kim": "Chemicalinterest"
+},
+"pipet": {
+"ad": "Vollpipetten.jpg",
+"lis": "CC BY-SA 3.0",
+"kim": "Gmhofmann"
+},
+"buret": {
+"ad": "Burette stand and burette .jpg",
+"lis": "CC BY-SA 4.0",
+"kim": "Chanunchida.suthi"
+},
+"sonmemis": {
+"ad": "Calcium oxide powder.JPG",
+"lis": "CC BY-SA 4.0",
+"kim": "Leiem"
+},
+"sirke": {
+"ad": "Sherryvinegar.jpg",
+"lis": "CC BY-SA 3.0",
+"kim": "Badagnani"
+},
+"suzgec": {
+"ad": "Whatman filter paper.jpg",
+"lis": "CC BY-SA 4.0",
+"kim": "Chiaoli"
+},
+"kaynar": {
+"ad": "Flickr - cyclonebill - Pasta (1).jpg",
+"lis": "CC BY-SA 2.0",
+"kim": "cyclonebill"
+},
+"kettle": {
+"ad": "Boilingkettle.jpg",
+"lis": "CC BY-SA 4.0",
+"kim": "Plorpy2"
+},
+"yildizkol": {
+"ad": "Sea star regenerating legs.jpg",
+"lis": "CC BY-SA 3.0",
+"kim": "Brocken Inaglory . Original uploader was Brocken Inaglory"
+},
+"yanak": {
+"ad": "Cheekcells stained.jpg",
+"lis": "CC BY-SA 3.0",
+"kim": "Mulletsrokk"
+},
+"plazmo0": {
+"ad": "Rhoeo Discolor epidermis.jpg",
+"lis": "CC BY-SA 3.0",
+"kim": "Mnolf"
+},
+"plazmo1": {
+"ad": "Rhoeo Discolor - Plasmolysis.jpg",
+"lis": "CC BY-SA 3.0",
+"kim": "Mnolf"
+},
+"kloroplast": {
+"ad": "Chloroplast in leaf of Anemone sp TEM 12000x.png",
+"lis": "CC BY-SA 3.0",
+"kim": "and3k and caper437"
+},
+"yosunhucre": {
+"ad": "Bryum capillare leaf cells showing chloroplasts.jpg",
+"lis": "CC BY-SA 4.0",
+"kim": "Des_Callaghan"
+},
+"akyuvar": {
+"ad": "Neutrophil with anthrax copy.jpg",
+"lis": "CC BY 2.5",
+"kim": "Volker Brinkmann"
+},
+"kas": {
+"ad": "Skeletal striated muscle.jpg",
+"lis": "CC BY-SA 3.0",
+"kim": "Nephron"
+},
+"mitokondri": {
+"ad": "MitochondrionCAM.jpg",
+"lis": "Public domain",
+"kim": "Original uploader was Carmmann ( talk ) at en.wikipedia"
+},
+"kefal": {
+"ad": "Inci kefali.jpg",
+"lis": "CC BY-SA 4.0",
+"kim": "Rotadefterim"
+},
+"mayatomur": {
+"ad": "S cerevisiae under DIC microscopy.jpg",
+"lis": "Public domain",
+"kim": "Masur"
+},
+"yasmaya": {
+"ad": "Compressed fresh yeast - 1.jpg",
+"lis": "CC BY-SA 4.0",
+"kim": "Hellahulla"
+},
+"phserit": {
+"ad": "PH indicator paper.jpg",
+"lis": "CC BY-SA 3.0",
+"kim": "Michael Krahe"
+},
+"renkler": {
+"ad": "Indicateur chou rouge.jpg",
+"lis": "CC BY-SA 3.0",
+"kim": "Indikator-Blaukraut.JPG : Supermartl derivative work: Haltopub ( talk )"
+},
+"kanhucre": {
+"ad": "Red White Blood cells.jpg",
+"lis": "Public domain",
+"kim": "Electron Microscopy Facility at The National Cancer Institute at Frederick (NCI-"
+},
+"elmas": {
+"ad": "DiamanteEZ.jpg",
+"lis": "CC BY-SA 2.0 br",
+"kim": "Eurico Zimbres FGEL/UERJ"
+},
+"neon": {
+"ad": "NeTube.jpg",
+"lis": "CC BY-SA 2.5",
+"kim": "User:Pslawinski"
+}
+}

@@ -1,0 +1,7 @@
+# Derleme çıktısı OneDrive'a senkronlanmasın diye dışarıda tutuluyor.
+[build]
+target-dir = "C:/Users/yavuz/AppData/Local/rablet-build"
+
+# Visual C++ çalışma zamanı exe'nin içinde olsun; temiz bilgisayarda ek kurulum istemesin.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

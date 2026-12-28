@@ -1,0 +1,72 @@
+@page{size:210mm 297mm;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:#23262f;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font:17.4px/1.42 'Patrick Hand',sans-serif}
+.s{position:relative;width:210mm;height:296.9mm;padding:9mm 12mm 11mm 14mm;display:flex;flex-direction:column;gap:8px;overflow:hidden;break-after:page}
+.s:last-child{break-after:auto}
+.s>*{flex:none}
+.tab{position:absolute;left:0;width:7mm;height:21mm;background:var(--b);border-radius:0 9px 9px 0;color:#fff;font:19px 'Caveat Brush';display:flex;align-items:center;justify-content:center}
+header{display:flex;align-items:flex-start;gap:12px;border-bottom:3px solid var(--b);border-radius:0 0 60px 3px/0 0 6px 3px;padding-bottom:5px}
+header .kod{font:15px 'Caveat Brush';color:#fff;background:var(--b);border-radius:12px 4px 11px 5px;padding:2px 9px;white-space:nowrap;margin-top:5px}
+h2{font:400 29px/1.02 'Caveat Brush';margin:0;color:#1d2029}
+header .kz{font-size:14.4px;color:#646c7e;line-height:1.15;margin-top:2px}
+header>div{flex:1}
+.radar{flex:none;text-align:center;font:14px/1.05 'Patrick Hand';color:var(--b);border:2px solid var(--b);border-radius:14px 5px 12px 6px;padding:3px 9px;transform:rotate(1.6deg);max-width:168px}
+.radar b{display:block;font:20px/1 'Caveat Brush'}
+.kt{border:2px solid var(--r);border-radius:16px 6px 14px 7px/7px 14px 6px 16px;padding:8px 14px 10px;background:color-mix(in srgb,var(--r) 5%,#fff)}
+.kt h4{display:flex;align-items:center;gap:6px;margin:0 0 5px;font:400 19px/1.1 'Caveat Brush';color:var(--r)}
+.kt h4 svg{width:19px!important;flex:none}
+.kt h4 em{font:15px 'Patrick Hand';color:#8a92a3;margin-left:4px}
+.kt.disi{border-style:dashed;padding:4px 11px 5px}
+.kt.ornek{background:#fff;border-color:#b9c0cf}
+.ic.yan,.fikir.yan{display:flex;align-items:center;gap:14px}
+.ic.yan>div,.fikir.yan>div{flex:1;min-width:0}
+.fikir.ters{flex-direction:row-reverse}
+.ciz{flex:none;display:block;overflow:visible;max-width:100%}
+.fl{height:100%;display:flex;align-items:center;white-space:nowrap;line-height:1}
+.fikir{font-size:18.6px}
+p{margin:0 0 3px}ul,ol{margin:1px 0;padding-left:21px}li{margin:5px 0}li::marker{color:var(--r,var(--b));font-family:'Caveat Brush'}
+.so{font-size:18px}
+b{font-weight:400;color:var(--b);-webkit-text-stroke:.35px var(--b)}
+.kt b{color:var(--r);-webkit-text-stroke-color:var(--r)}.kt.ornek b{color:#1d2029;-webkit-text-stroke-color:#1d2029}
+mark{background:linear-gradient(transparent 12%,#ffe667 12%,#ffe667 90%,transparent 90%);color:inherit;padding:0 3px;border-radius:5px}
+i.not{font-style:normal;color:#7d8596;font-size:.92em}
+.nb{white-space:nowrap}
+figure{margin:0;text-align:center}figure .ciz{margin:0 auto}figcaption{font-size:14.6px;color:#646c7e;line-height:1.15;margin-top:1px}
+.iki{display:grid;gap:13px;align-items:stretch}.iki>div{display:flex;flex-direction:column;gap:13px;min-width:0}.iki>div>.kt:only-child{flex:1}
+.sira{background:#fff}.sq{display:grid;gap:14px}.sq>div{display:flex;flex-direction:column;min-width:0}
+.kare{height:150px;margin-top:auto!important;margin-top:4px;border-radius:8px;border:1px solid #dbe3f2;background-image:linear-gradient(#e6ecf7 1px,transparent 1px),linear-gradient(90deg,#e6ecf7 1px,transparent 1px);background-size:19px 19px}
+.sn{display:inline-block;min-width:23px;text-align:center;background:var(--r);color:#fff;font:15px/21px 'Caveat Brush';border-radius:9px 5px 10px 4px;margin-right:6px;padding:0 4px}
+table{border-collapse:collapse;margin:2px auto;font-size:15.4px}th,td{border:1.4px solid #c3cad9;padding:2px 8px;text-align:center}th{background:color-mix(in srgb,var(--b) 14%,#fff);font-weight:400;color:var(--b)}
+table.gen{width:100%}
+footer{position:absolute;left:14mm;right:12mm;bottom:4.2mm;display:flex;justify-content:space-between;font-size:12.6px;color:#98a0b0}
+.katex{font-size:1.04em}.kt .katex-display,.fikir .katex-display{margin:4px 0}
+.katex .text{font-family:'Patrick Hand',KaTeX_Main;font-size:1.02em}
+/* bölüm kapağı */
+.kapakb{background:color-mix(in srgb,var(--b) 7%,#fff)}
+.kapakb h1{font:400 60px/.95 'Caveat Brush';margin:0;color:var(--b)}
+.kapakb .no{font:26px 'Caveat Brush';color:#646c7e}
+.barlar{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;font-size:16px}
+.bar{height:16px;border-radius:9px 4px 8px 5px;background:var(--b)}
+.yh{display:grid;grid-template-columns:1fr 1fr;gap:3px 18px;font-size:15.6px}.yh div{display:flex;gap:7px;border-bottom:1.4px dashed #c9d0de;padding:1px 0}.yh span{color:var(--b);font-family:'Caveat Brush';white-space:nowrap}
+.yh i{margin-left:auto;font-style:normal;color:#8a92a3}
+.altin{counter-reset:a;display:grid;gap:6px}.altin>div{counter-increment:a;display:flex;gap:10px;align-items:flex-start;background:#fff;border-radius:14px 6px 12px 7px;border:2px solid var(--b);padding:5px 11px}
+.altin>div::before{content:counter(a);font:24px/1.1 'Caveat Brush';color:var(--b)}
+.hm td{padding:4px 0;width:47px;font-size:17px}.hm td:first-child,.hm th:first-child{width:auto;text-align:left;padding:4px 9px;white-space:nowrap}
+.cv{columns:2;column-gap:22px;font-size:14.6px;line-height:1.24}.cv p{break-inside:avoid;margin:0 0 5px}
+
+.iki2 header{padding-bottom:2px}.dv{font:17px 'Caveat Brush';color:#7d8596}.dv b{font-size:21px;margin-right:4px;-webkit-text-stroke:0}
+.notum h4{color:#98a0b0}
+.cv{column-fill:auto}
+.barlar{font-size:17px}.yh{font-size:16.6px}
+.iki .ornek .ic.yan{flex-direction:column-reverse;align-items:center;gap:2px}.iki .ornek .ic.yan>div{width:100%}
+
+.cozum .cvp{font-size:18px;margin-top:3px}.cozum .inc{font-size:16px;color:#4a5162}.cozum .sq>div+div{border-left:1.6px dashed #a8d5bb;padding-left:13px}
+.s>.dv{font-size:16px;margin-bottom:-4px}
+
+/* çıkmış soru kartları */
+.cs .ozet{font-size:18.4px}.cs .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:15px}.cs .meta span{border:1.6px solid var(--b);color:var(--b);border-radius:11px 5px 10px 6px;padding:0 9px}
+.sik{display:inline-block;background:#128a4c;color:#fff;font:20px/27px 'Caveat Brush';border-radius:10px 5px 11px 6px;padding:0 11px;margin-right:8px}
+
+.kd{display:grid;grid-template-columns:1fr 1fr;gap:4px 22px;font-size:16.6px}.kd div{display:flex;gap:9px;align-items:baseline;border-bottom:1.4px dashed #d5dae6;padding-bottom:2px}.kd b{font:21px 'Caveat Brush';color:var(--b);-webkit-text-stroke:0;min-width:12px}.kd i{margin-left:auto;font-style:normal;color:#8a92a3;font-size:14.4px;text-align:right}
+.yh.yhd{font-size:15.4px;gap:1px 18px;line-height:1.36}

@@ -1,0 +1,43 @@
+import { C, ciz, bolum, kural, somut, taktik, tuzak, disi, ornek, fikir, orta, iki } from '../ayt-matematik/lib.mjs';
+import { RENK, Q, liste, sutun, mad, dene, cik, kalan, kapan } from './kart.mjs';
+const kap = (s, x, y, n, c, ad, alt) => { s.poly([[x, y], [x + 8, y + 66], [x + 72, y + 66], [x + 80, y]], { w: 2.4 }); s.poly([[x + 4, y + 24], [x + 9, y + 64], [x + 71, y + 64], [x + 76, y + 24]], { f: '#dcebff', fs: 'solid', sil: true }); for (let i = 0; i < n; i++) s.nokta(x + 19 + (i % 5) * 10.5, y + 34 + Math.floor(i / 5) * 11 + (i % 2) * 3, { r: 3.4, c }); if (ad) s.t(x + 40, y + 88, ad, { b: 1, s: 18 }); if (alt) s.t(x + 40, y + 107, alt, { s: 15, c: C.gri }); };
+const p = bolum({ ad: 'Karışımlar', renk: RENK.kar, toplam: 9,
+  resim: ciz(200, 150, (s) => { kap(s, 12, 34, 4, C.tur, 'seyreltik'); kap(s, 108, 34, 15, C.tur, 'derişik'); }),
+  giris: Q`Çay bardağı düşün: şeker **çözünen**, su **çözücü**, şekerli çay **çözelti**. Ne kadar şeker var, nasıl geri alırım, donması nasıl değişir? Üç soru, üç konu.`,
+  tipler: [['Yüzde derişim', 4, '19, 22, 24, 26 S13'], ['Donma ve kaynama kayması', 3, '20 S14, 21 S13, 25 S13'], ['Çözünme ve ayırma', 2, '18 S13, 23 S13']],
+  analiz: Q`**Her yıl 1 soru**, neredeyse hep 13. sırada. Derişim soruları yüzde problemidir; matematikte yaptığın işin aynısı. ==Payda "su" değil **toplam** olacak, tek püf noktası bu.==`,
+  altin: ['Yüzde = çözünen ÷ **toplam** × 100. Toplam = çözünen + su.', 'Tanecik çoksa: donma noktası **düşer**, kaynama noktası **yükselir**.', '**Benzer benzeri çözer**: polar poları, apolar apoları.'] });
+p({ kod: 'TÜR', ad: 'Karışım türleri ve çözünme', kz: 'Homojen mi, heterojen mi?', radar: ['1 soru', '2018'], ic: [
+  kural('İki aile', liste([['aile', 'görünüş', 'örnek'], ['homojen (çözelti)', 'her yeri aynı, tek madde gibi', 'tuzlu su, hava, kolonya, çelik'], ['süspansiyon', 'sıvıda **katı** tanecik, çöker', 'çamurlu su, ayran, kan'], ['emülsiyon', 'sıvıda **sıvı** damla', 'zeytinyağı-su, süt, mayonez'], ['aerosol', '**gazda** katı ya da sıvı', 'sis, duman, sprey'], ['kolloit', 'çökmez, ışığı saçar', 'süt, jöle, kan plazması']], '0.9fr 1.3fr 1.4fr')),
+  somut('Arkadaş grubu', Q`Polar moleküller polarlarla, apolarlar apolarlarla takılır. Su polar; **alkol, tuz, şeker** suda çözünür. **Yağ, benzin, heksan, {CCl4}** apolar; suyla küser, birbirleriyle anlaşır.`),
+  dene([Q`İyot ({I2}) suda mı, {CCl4}\'te mi iyi çözünür?`, Q`{CCl4}\'te`, Q`{I2} aynı atomlu, apolar. {CCl4} de apolar. Benzer benzeri çözer.`], ['Süt, hava, ayran: hangisi homojen?', 'Hava', 'Süt emülsiyon ve kolloit, ayran süspansiyon. Hava gaz çözeltisidir.']),
+] });
+p({ kod: 'DERİŞİM', ad: 'Yüzde derişim', kz: 'Yüzde problemi, başka bir şey değil.', radar: ['4 soru', '19 · 22 · 24 · 26'], ic: [
+  kural(Q`$$\text{kütlece yüzde}=\frac{\text{çözünen}}{\text{çözünen}+\text{su}}\times100$$ Hacimce yüzdede kütle yerine **hacim** yazılır, mantık aynıdır.`),
+  tuzak(Q`100 g suya 25 g tuz: yüzde 25 **değil**. Toplam 125 g. $\f{25}{125}=\%20$.<br>**Dipte kalan katı sayılmaz.** 80 g tuzun 40\'ı çözünmediyse çözünen 40\'tır.`),
+  iki(ornek('200 g yüzde 15\'lik tuzlu suya 100 g su eklenirse yeni yüzde?', ['Tuz: 200 × 15 ÷ 100 = 30 g', 'Toplam: 300 g', '30 ÷ 300 = **yüzde 10**']), ornek('60 g su + 40 g şeker, 15 g\'ı dipte kaldı. Yüzde?', ['Çözünen: 40 − 15 = 25 g', 'Toplam: 60 + 25 = 85 g', '25 ÷ 85 ≈ **yüzde 29**'])),
+  taktik('Karşılaştırma sorusunda hesap yapma', 'Çözüneni **eşitle**, suya bak: su azsa derişik. 25 g tuz / 100 g su ile 25 g tuz / 75 g su: ikincisi derişik.'),
+  kural('Seyreltme ve deriştirme', liste([['işlem', 'yüzde'], ['su eklemek', 'azalır'], ['su buharlaştırmak', 'artar (doymamışsa)'], ['tuz eklemek', 'artar (doymamışsa)'], ['çözeltiyi ikiye bölmek', '**değişmez**']], '1.4fr 1fr')),
+  dene(['50 g tuz ile 200 g su. Yüzde kaç?', '20', '50 ÷ 250. Payda 200 değil 250.'], ['Yüzde 30\'luk 100 g çözeltiden 50 g döküldü. Kalanın yüzdesi?', '30', 'Karışım homojen, her yudumu aynı.']),
+] });
+p({ kod: 'TANECİK', ad: 'Donma ve kaynama noktası kayması', kz: 'Kaç tanecik var? Say, bitir.', radar: ['3 soru', '20 · 21 · 25'], ic: [
+  fikir('Kışın yola tuz atılır: tuzlu su 0 °C\'de **donmaz**. Radyatöre antifriz konur: hem geç donar hem geç kaynar. Tuzun **cinsi** değil, sudaki **tanecik sayısı** önemlidir.'),
+  orta(ciz(540, 116, (s) => { kap(s, 30, 4, 5, C.yes, 'şeker', '1 tanecik'); kap(s, 230, 4, 10, C.mavi, 'NaCl', '2 tanecik'); kap(s, 430, 4, 15, C.kir, 'MgCl', '3 tanecik'); s.t(494, 97, '2', { b: 1, s: 12 }); })),
+  kural('1 mol madde kaç mol tanecik olur?', liste([['madde', 'suda', 'sayı'], ['şeker, alkol', 'parçalanmaz', '**1**'], ['NaCl, KCl', Q`{Na^+} + {Cl^-}`, '**2**'], [Q`{MgCl2}, {CaCl2}`, Q`{Mg^2+} + 2{Cl^-}`, '**3**']], '1fr 1.4fr 0.5fr')),
+  taktik('Tanecik çok → kaynama **yukarı**, donma **aşağı**. Makas gibi iki yana açılır.'),
+  tuzak('**Doymuş** çözeltiye fazladan tuz koyarsan dipte kalır, tanecik artmaz. 34 g çözünebiliyorsa 34 g ile 40 g **aynı** sıcaklıkta donar. 2020\'nin tuzağı.'),
+  dene(['1\'er litre suda 1 mol KCl, 2 mol şeker, 1 mol şeker. Donma noktalarını sırala.', '1 mol şeker > KCl = 2 mol şeker', 'Tanecikler: 2, 2, 1. Az tanecik, yüksek donma noktası.'], ['Tuzlu suya su eklenirse donma noktası?', 'Yükselir (0\'a yaklaşır)', 'Seyreldi, saf suya benzedi.']),
+] });
+p({ kod: 'AYIRMA', ad: 'Ayırma yöntemleri', kz: 'Hangi özellik farklıysa onu kullan.', radar: ['1 soru', '2023'], ic: [
+  kural('Yöntem ve dayandığı fark', liste([['fark', 'yöntem', 'örnek'], ['tanecik boyutu', '**eleme, süzme, diyaliz**', 'makarna-su, un, böbrek'], ['yoğunluk', '**yüzdürme**, ayırma hunisi, savurma', 'kum-talaş, zeytinyağı-su'], ['çözünürlük', '**özütleme**, kristallendirme', 'çay demleme, tuz elde etme'], ['kaynama noktası', '**damıtma**, ayrımsal damıtma', 'alkol-su, petrol'], ['mıknatıslanma', 'mıknatısla ayırma', 'demir tozu-kum']], '0.9fr 1.5fr 1.3fr')),
+  taktik('**Diyaliz** deyince "böbrek süzgeci" düşün: süzgeç **tanecik boyutuna** bakar. Çay demlemek ise özütlemedir: **çözünürlük**.'),
+  dene(['Tuz ile kumu nasıl ayırırsın?', 'Suda çöz, süz, buharlaştır', 'Tuz çözünür, kum çözünmez. Önce çözünürlük, sonra boyut farkı.'], ['Alkol-su karışımı hangi yöntemle ayrılır?', 'Ayrımsal damıtma', 'İkisi de sıvı, kaynama noktaları farklı.']),
+] });
+p({ kod: 'ÇIKMIŞ', ad: 'Karışımlar: 9 çıkmış soru', kz: 'Yüzde ve tanecik say.', ic: [
+  cik({ y: '2026 S13', ad: 'X ve Y çözeltisi', oz: 'X: 10 g tuz + 100 g su. Y: 20 g tuz ve su, toplam 200 g. Üç yargı.', n: 'X için yüzde 10 der; ikisini eşit bulur.', g: '"**ve** 100 g su" ile "**toplam** 200 g" farkını görür. X\'in paydası 110, Y\'nin 200.', coz: ['X: 10 ÷ 110, yüzde 10\'dan **az**. I ✗', 'Y: 20 ÷ 200 = yüzde 10, daha derişik. II ✓', 'Y + 20 g su: 20 ÷ 220 = 10 ÷ 110. III ✓'], c: 'E', t: 'Paydaya yalnız suyu yazmak. ÖSYM bu tuzağı 2019, 2024 ve 2026\'da kurdu.', k: '20/220 ile 10/110 sadeleşince aynı. **Bölme yapma, kesri sadeleştir.**' }),
+  cik({ y: '2024 S13', ad: 'Dipte kalan tuz', oz: '80 g tuz, 120 g su; 40 g tuz dipte kaldı. Çözeltinin yüzdesi?', n: '80 ÷ 200 = 40 der, E\'yi işaretler.', g: 'Dipteki tuz çözeltiye ait değil. Çözünen 40.', coz: ['Çözünen: 80 − 40 = 40 g', 'Çözelti: 120 + 40 = 160 g', '40 ÷ 160 = yüzde 25'], c: 'B', t: 'Paydayı 200 bırakmak: 40 ÷ 200 = 20, o da şıklarda var (A).', k: 'Önce **dipte kalanı at**, sonra yüzdeyi kur.' }),
+  cik({ y: '2025 S13', ad: 'Donma noktası tablosu', oz: 'Saf su 0, K çözeltisi −1,86, L çözeltisi −3,72 °C\'de donuyor. Üç yargı.', n: 'Formül hatırlamaya çalışır.', g: 'Yalnız "tanecik çok, donma düşük" der. L, K\'nin iki katı taneciğe sahip.', coz: ['I. Su eklenince donma 0\'a **yaklaşır** ✗', 'II. L\'de tanecik daha fazla ✓', 'III. L eklenince donma daha da **düşer** ✗'], c: 'B', t: 'Eksi sayılarda "düşer" ile "yükselir"i karıştırmak.', k: 'Saf suya benzedikçe 0\'a çıkar, tuzlandıkça aşağı iner.' }),
+  kalan(['18 S13', Q`Etanol, {CCl4}, heksan suyla`, 'yalnız polar olan etanol karışır', 'A'], ['19 S13', '25/100, 25/75, 20/180', 'yüzde 20, 25, 10', 'B'], ['20 S14', '20, 34, 40 g tuz; sınır 34', '34 ile 40 aynı; 20 en yüksekte donar', 'B'], ['21 S13', Q`NaCl, şeker, {MgCl2}: 1\'er mol`, 'tanecik 2, 1, 3; çok olan geç kaynar', 'E'], ['22 S13', '120 mL yüzde 20 etanol', '24 mL etanol; 200 mL\'de yüzde 12', 'B'], ['23 S13', 'Yanlış eşleşen yöntem', 'diyaliz çözünürlüğe değil boyuta dayanır', 'A']),
+  kapan(['20 g tuz, 80 g su: yüzde kaç?', '20'], [Q`1 mol {CaCl2} kaç mol tanecik?`, '3'], ['Tuz eklenince donma noktası?', 'düşer'], ['Diyaliz hangi farka dayanır?', 'tanecik boyutu']),
+  disi('Bu bölümden elenenler', 'ppm hesapları, çözünürlük eğrisi grafikleri, kademeli karıştırma problemleri, kolloit alt türleri. Sorulmadı ya da çok zaman alıyor.'),
+] });
