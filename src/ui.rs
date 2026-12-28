@@ -187,7 +187,7 @@ impl App {
                     self.scroll_thumb = true;
                 }
                 ui.add_space(4.0);
-                let right = 420.0;
+                let right = if self.active.is_some() { 540.0 } else { 420.0 };
                 let w = (ui.available_width() - right).max(120.0);
                 let (mut go, mut close) = (None, None);
                 ui.allocate_ui_with_layout(vec2(w, 38.0), Layout::left_to_right(Align::Center), |ui| {
@@ -259,6 +259,10 @@ impl App {
                         }
                     }
                     self.timer_pill(ui, p);
+                    // Ana ekranda kendi düğmesi var.
+                    if self.active.is_some() && btn(ui, p, Some(ic::ARROWS_HORIZONTAL), "PDF eşitle", Look::Soft, 36.0).on_hover_text("Seçtiğin PDF'leri aynı ağdaki öbür bilgisayarlarına kaydet").clicked() {
+                        self.open_sync();
+                    }
                 });
             });
         });

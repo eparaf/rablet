@@ -6,7 +6,7 @@ Grafik tablet (XP-Pen Star G640) için PDF çözüm uygulaması. Rust, egui, PDF
 - Notlar: `%APPDATA%\Rablet\notlar`. PDF'in içeriğine bağlıdır, dosya taşınsa da bulunur. Özgün PDF değişmez.
 - Kitaplık: eklenen PDF'ler `%APPDATA%\Rablet\pdf` altına kopyalanır; açık sekmeler sonraki açılışta geri gelir.
 - Çözümlü PDF: Ctrl+E.
-- PDF eşitle: ana ekrandaki düğme, seçtiğin PDF ve defterleri notlarıyla birlikte aynı ağdaki öbür Rablet'lere yazar. Öbür bilgisayarda Rablet açık olmalı ve bir kez "PDF eşitle"ye basılmış olmalı. İlk gönderimde orada kod onaylanır. Üstüne yazılan notların son 5 hâli `notlar\yedek` altında kalır. Aktarım şifresizdir; güvendiğin ağda kullan.
+- PDF eşitle: ana ekranda sağ üstteki, belge açıkken üst çubuktaki düğme; seçtiğin PDF ve defterleri notlarıyla birlikte aynı ağdaki öbür Rablet'lere yazar. Öbür bilgisayarda Rablet açık olmalı ve bir kez "PDF eşitle"ye basılmış olmalı. İlk gönderimde orada kod onaylanır. Üstüne yazılan notların son 5 hâli `notlar\yedek` altında kalır. Aktarım şifresizdir; güvendiğin ağda kullan.
 - Kalem tuşları, yazarken: 1. tuşa çift basış silgi/kalem, 2. tuşa basış gezinme modu, birini basılı tutmak hızlı menü. Gezinmede: kalem kaydırır, 1. tuş basılı tuttukça yakınlaştırır, 2. tuş basılı tuttukça uzaklaştırır, 2. tuşa kısa basış yazmaya döndürür; hızlı menü açılmaz. Kalemin yanındaki kart o an hangi tuşun ne yaptığını gösterir.
 
 ## Ders kitapları
