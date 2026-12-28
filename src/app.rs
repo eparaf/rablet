@@ -39,6 +39,7 @@ pub enum Msg {
 enum Save {
     Notes(String, Notes),
     /// Eşitlemeyle gelen: eskisini yedekle, yaz, sonucu bildir
+    File(PathBuf, Vec<u8>),
     Replace { key: String, notes: Notes, reopen: bool, done: Sender<Result<(), String>> },
 }
 
@@ -112,6 +113,7 @@ pub struct App {
     pub toasts: Vec<Toast>,
     pub previews: crate::preview::Previews,
     pub sync: Sync,
+    pub video: crate::video::Videos,
     pub timer: Timer,
     pub side: SideTab,
     pub settings_open: bool,
@@ -123,6 +125,8 @@ pub struct App {
     pub last_ink: Tool,
     pub tutorial: Option<crate::tutorial::Tutorial>,
     pub scroll_thumb: bool,
+    /// V'ye basıldığı ya da yapıştırıldığı görüldü; bırakılışı yeniden yapıştırmasın
+    v_seen: bool,
     /// Önceki oturumdan yüklenmesi süren sekmeler, sırasıyla
     restoring: Vec<String>,
     order: Vec<String>,
@@ -150,6 +154,11 @@ impl App {
                     Save::Notes(key, n) => {
                         if let Err(err) = n.save(&key) {
                             let _ = etx.send(Msg::SaveFailed { key, err });
+                        }
+                    }
+                    Save::File(p, b) => {
+                        if let Err(e) = store::write_atomic(&p, &b) {
+                            let _ = etx.send(Msg::Error(e));
                         }
                     }
                     Save::Replace { key, notes, reopen, done } => {
@@ -181,6 +190,7 @@ impl App {
             toasts: vec![],
             previews: Default::default(),
             sync: Default::default(),
+            video: Default::default(),
             timer: Timer::default(),
             side: SideTab::Library,
             settings_open: false,
@@ -191,6 +201,7 @@ impl App {
             last_ink: if matches!(st.tool, Tool::Pen | Tool::Highlighter | Tool::Shape) { st.tool } else { Tool::Pen },
             tutorial: None,
             scroll_thumb: true,
+            v_seen: false,
             restoring: vec![],
             order: vec![],
             light: None,
@@ -344,13 +355,20 @@ impl App {
     }
 
     pub fn new_notebook(&mut self) {
-        let ms = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis());
         let n = self.st.recents.iter().filter(|r| r.path.is_none()).count() + 1;
-        let mut d = Doc::new(format!("Defter {n}"), None, format!("defter-{ms}"), None);
+        self.notebook(format!("Defter {n}"));
+    }
+
+    /// Boş defter açar, anahtarını verir.
+    pub fn notebook(&mut self, title: String) -> String {
+        let ms = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis());
+        let key = format!("defter-{ms}");
+        let mut d = Doc::new(title, None, key.clone(), None);
         d.pages = vec![Page::new(Source::Blank(self.st.paper), 595.0, 842.0)];
         d.ready(&[], None);
         d.touch();
         self.add_doc(d);
+        key
     }
 
     pub fn open_recent(&mut self, ctx: &Context, r: &Recent) {
@@ -994,6 +1012,19 @@ impl App {
                 acts.push(a);
             }
         }
+        if hit(Modifiers::NONE, Key::V) {
+            self.video_toggle(ctx);
+        }
+        if self.video.open {
+            if hit(Modifiers::NONE, Key::X) {
+                self.snip_start();
+            }
+            for (k, what) in [(Key::K, "oynat()"), (Key::Comma, "atla(-10)"), (Key::Period, "atla(10)")] {
+                if hit(Modifiers::NONE, k) {
+                    self.video.tell(what);
+                }
+            }
+        }
         for (i, k) in [Key::Num1, Key::Num2, Key::Num3, Key::Num4, Key::Num5, Key::Num6].into_iter().enumerate() {
             if hit(Modifiers::NONE, k) {
                 let list = if self.st.tool == Tool::Highlighter { &self.st.hl_colors } else { &self.st.pen_colors };
@@ -1037,7 +1068,13 @@ impl App {
                         d.sel_delete();
                     }
                 }
-                Event::Paste(_) if !self.canvas.clipboard.is_empty() => {
+                // Panoda resim varken Ctrl+V olayı gelmez, yalnız V'nin bırakıldığı görülür.
+                Event::Key { key: Key::V, pressed: true, .. } => self.v_seen = true,
+                Event::Paste(_) | Event::Key { key: Key::V, pressed: false, .. } => {
+                    let paste = matches!(e, Event::Paste(_));
+                    if std::mem::replace(&mut self.v_seen, paste) && !paste || self.canvas.clipboard.is_empty() {
+                        continue;
+                    }
                     let c = self.canvas.clipboard.clone();
                     let (cur, at) = (d.cur, d.to_content(safe, safe.center()));
                     let o = d.layout[cur].min.to_vec2();
@@ -1052,6 +1089,7 @@ impl App {
 
     fn housekeeping(&mut self, ctx: &Context) {
         self.sync_keep(ctx);
+        self.save_videos(false);
         if !self.canvas.busy() {
             for i in 0..self.docs.len() {
                 if self.docs[i].dirty.is_some_and(|t| t.elapsed() > Duration::from_millis(1500)) {
@@ -1088,6 +1126,12 @@ impl App {
                     self.toast("Sürücüde Windows Ink kapalı; basınç için Wintab'a geçildi.", false);
                 }
             }
+        }
+    }
+
+    fn save_videos(&mut self, now: bool) {
+        if let (Some((tx, _)), Some((p, b))) = (&self.saver, self.video.to_save(now)) {
+            let _ = tx.send(Save::File(p, b));
         }
     }
 
@@ -1141,6 +1185,7 @@ impl eframe::App for App {
             }
         }
         self.pump(ctx);
+        self.video_pump(ctx);
         let drops: Vec<PathBuf> = ctx.input(|i| i.raw.dropped_files.iter().filter_map(|f| f.path.clone()).filter(|p| p.extension().is_some_and(|e| e.eq_ignore_ascii_case("pdf"))).collect());
         self.add_files(ctx, drops);
         #[cfg(feature = "dev")]
@@ -1148,6 +1193,11 @@ impl eframe::App for App {
         self.shortcuts(ctx);
         self.ui(ctx);
         self.housekeeping(ctx);
+    }
+
+    #[cfg(feature = "dev")]
+    fn raw_input_hook(&mut self, _ctx: &Context, i: &mut RawInput) {
+        i.events.append(&mut self.dev.mouse);
     }
 
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
@@ -1158,6 +1208,8 @@ impl eframe::App for App {
             self.save_doc(i);
         }
         self.save_settings();
+        self.save_videos(true);
+        self.video_close();
         if let Some((tx, h)) = self.saver.take() {
             drop(tx);
             let _ = h.join();

@@ -4,7 +4,7 @@ use crate::model::*;
 use crate::pdfium::Outline;
 use crate::store::{Notes, Settings};
 use crate::worker::{night, Key};
-use eframe::egui::{pos2, vec2, Color32, Mesh, Pos2, Rect, TextureHandle, Vec2};
+use eframe::egui::{pos2, vec2, Color32, ColorImage, Mesh, Painter, Pos2, Rect, TextureFilter, TextureHandle, TextureOptions, Vec2};
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
@@ -19,7 +19,7 @@ pub enum State {
     Ready,
 }
 
-#[derive(Clone, Copy, PartialEq)]
+#[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Fit {
     Width,
     Page,
@@ -67,6 +67,14 @@ pub struct InkCache {
     pub hl: Vec<([u8; 3], Arc<Vec<[f32; 2]>>)>,
 }
 
+/// Kameranın bir andaki hâli
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub struct View {
+    cam: Vec2,
+    zoom: f32,
+    fit: Fit,
+}
+
 pub fn ink_color(c: [u8; 3], is_night: bool) -> Color32 {
     if is_night { night(c) } else { Color32::from_rgb(c[0], c[1], c[2]) }
 }
@@ -86,6 +94,7 @@ impl InkCache {
         }
         for s in &p.strokes[self.done.len()..] {
             match s.kind {
+                Kind::Image => {}
                 Kind::Pen => ink::pen_mesh(Arc::make_mut(&mut self.mesh), s, self.scale, ppp, ink_color(s.color, is_night)),
                 Kind::Highlighter => {
                     let i = self.hl.iter().position(|(c, _)| *c == s.color).unwrap_or_else(|| {
@@ -166,6 +175,8 @@ pub struct Doc {
     pub ink: HashMap<u64, InkCache>,
     pub thumb_ink: HashMap<u64, InkCache>,
     pub frame: u64,
+    /// Yapıştırılmış resimlerin dokuları
+    pub pics: HashMap<u64, (u64, Option<TextureHandle>)>,
 }
 
 impl Doc {
@@ -203,6 +214,7 @@ impl Doc {
             ink: HashMap::new(),
             thumb_ink: HashMap::new(),
             frame: 0,
+            pics: HashMap::new(),
         }
     }
 
@@ -379,6 +391,16 @@ impl Doc {
         }
     }
 
+    pub fn view(&self) -> View {
+        View { cam: self.tcam, zoom: self.tzoom, fit: self.fit }
+    }
+
+    /// Görünüme canlandırmadan döner: çizmeye başlanınca sayfa kalemin altında oynamaz.
+    pub fn set_view(&mut self, v: View) {
+        (self.tcam, self.tzoom, self.fit) = (v.cam, v.zoom, v.fit);
+        (self.cam, self.zoom) = (v.cam, v.zoom);
+    }
+
     /// Sayfayı yatayda ortalar ve genişliğe sığdırır; okunan yer korunur.
     pub fn center(&mut self) {
         self.fit = Fit::Width;
@@ -461,6 +483,79 @@ impl Doc {
         self.changed(i);
     }
 
+    /// Sayfadaki resimleri çizer; mürekkep üstlerine gelir.
+    pub fn paint_pics(&mut self, p: &Painter, i: usize, at: Pos2, z: f32) {
+        for s in &self.pages[i].strokes {
+            let Some(pic) = &s.pic else { continue };
+            let b = s.bbox;
+            let r = Rect::from_min_max(at + vec2(b[0], b[1]) * z, at + vec2(b[2], b[3]) * z);
+            if !r.intersects(p.clip_rect()) {
+                continue;
+            }
+            let load = || {
+                let i = image::load_from_memory(&pic.jpg).ok()?.into_rgb8();
+                let c = ColorImage::from_rgb([i.width() as usize, i.height() as usize], i.as_raw());
+                Some(p.ctx().load_texture("resim", c, TextureOptions { mipmap_mode: Some(TextureFilter::Linear), ..TextureOptions::LINEAR }))
+            };
+            let t = self.pics.entry(pic.id).or_insert_with(|| (0, load()));
+            t.0 = self.frame;
+            if let Some(t) = &t.1 {
+                p.image(t.id(), r, Rect::from_min_max(Pos2::ZERO, pos2(1.0, 1.0)), Color32::WHITE);
+            }
+        }
+    }
+
+    /// Boş sayfanın taşınıp taşınamayacağı: PDF'in kendi sayfaları dosyadaki sırasında kalır.
+    pub fn loose(&self, i: usize) -> bool {
+        self.pages.get(i).is_some_and(|p| matches!(p.src, Source::Blank(_)))
+    }
+
+    /// Boş sayfayı `to` numaralı sayfanın önüne taşır (`to` = sayfa sayısı: sona). Yeni sırasını verir.
+    pub fn move_page(&mut self, from: usize, to: usize) -> usize {
+        let at = if to > from { to - 1 } else { to }.min(self.pages.len() - 1);
+        if self.loose(from) && at != from {
+            self.hist.before_pages(&self.pages);
+            let p = self.pages.remove(from);
+            self.pages.insert(at, p);
+            self.sel = None;
+            self.touch();
+            return at;
+        }
+        from
+    }
+
+    /// `i` numaralı sayfanın önüne boş sayfa koyar.
+    pub fn insert_before(&mut self, i: usize, paper: Paper) {
+        self.hist.before_pages(&self.pages);
+        let (w, h) = (self.pages[i].w, self.pages[i].h);
+        self.pages.insert(i, Page::new(Source::Blank(paper), w, h));
+        self.touch();
+    }
+
+    pub fn duplicate_blank(&mut self, i: usize) {
+        if self.loose(i) {
+            self.hist.before_pages(&self.pages);
+            let mut p = self.pages[i].clone();
+            (p.id, p.rev) = (crate::model::next_id(), crate::model::next_id());
+            self.pages.insert(i + 1, p);
+            self.touch();
+        }
+    }
+
+    /// `i` numaralı boş sayfanın ya da (`None`) bütün boş sayfaların kâğıdını değiştirir.
+    pub fn set_paper(&mut self, i: Option<usize>, k: Paper) {
+        let hit = |n: usize, p: &Page| i.is_none_or(|i| i == n) && matches!(p.src, Source::Blank(q) if q != k);
+        if self.pages.iter().enumerate().any(|(n, p)| hit(n, p)) {
+            self.hist.before_pages(&self.pages);
+            for (n, p) in self.pages.iter_mut().enumerate() {
+                if hit(n, p) {
+                    p.src = Source::Blank(k);
+                }
+            }
+            self.touch();
+        }
+    }
+
     /// Çizgileri sayfaya ekleyip seçili bırakır; `at` verilirse oraya ortalar.
     pub fn paste(&mut self, i: usize, st: &[Arc<Stroke>], at: Option<Pos2>) {
         if st.is_empty() {
@@ -489,6 +584,9 @@ impl Doc {
     pub fn trim(&mut self, _s: &Settings) {
         self.frame += 1;
         let f = self.frame;
+        if self.pics.len() > 12 {
+            self.pics.retain(|_, t| t.0 + 300 > f);
+        }
         if self.tex.len() > 10 {
             let mut v: Vec<(u64, u32)> = self.tex.iter().map(|(k, t)| (t.used, *k)).collect();
             v.sort();
@@ -601,5 +699,26 @@ mod tests {
         d.step_history(false);
         d.step_history(false);
         assert_eq!(d.pages[0].strokes[1].color, [0, 0, 0]);
+    }
+
+    #[test]
+    fn blank_pages_move_copy_and_change_paper() {
+        let mut d = doc(2);
+        d.insert_blank(1, Paper::Grid);
+        let id = d.pages[2].id;
+        assert_eq!(d.move_page(2, 0), 0);
+        assert_eq!(d.pages[0].id, id);
+        // PDF'in kendi sayfası yerinden oynamaz.
+        assert_eq!(d.move_page(1, 0), 1);
+        d.duplicate_blank(0);
+        assert!(d.pages.len() == 4 && d.pages[1].id != id && d.loose(1));
+        d.set_paper(None, Paper::Dots);
+        assert!(d.pages[..2].iter().all(|p| p.src == Source::Blank(Paper::Dots)));
+        assert_eq!(d.pages[2].src, Source::Pdf(0));
+        assert_eq!(d.move_page(0, 4), 3);
+        for _ in 0..5 {
+            d.step_history(false);
+        }
+        assert!(d.pages.len() == 2 && (0..2).all(|k| d.pages[k].src == Source::Pdf(k as u32)));
     }
 }

@@ -40,6 +40,25 @@ struct FileWrite {
     out: Vec<u8>,
 }
 
+/// Bellekteki dosyayı PDFium'a okutur.
+#[repr(C)]
+struct FileAccess {
+    len: c_ulong,
+    get: unsafe extern "C" fn(*mut c_void, c_ulong, *mut u8, c_ulong) -> c_int,
+    param: *mut c_void,
+}
+
+unsafe extern "C" fn read_block(param: *mut c_void, pos: c_ulong, out: *mut u8, n: c_ulong) -> c_int {
+    let v = &*(param as *const Vec<u8>);
+    match v.get(pos as usize..pos as usize + n as usize) {
+        Some(b) => {
+            std::ptr::copy_nonoverlapping(b.as_ptr(), out, b.len());
+            1
+        }
+        None => 0,
+    }
+}
+
 unsafe extern "C" fn write_block(this: *mut FileWrite, data: *const c_void, n: c_ulong) -> c_int {
     (*this).out.extend_from_slice(std::slice::from_raw_parts(data as *const u8, n as usize));
     1
@@ -82,6 +101,10 @@ api! {
     fn FPDFPageObj_CreateNewPath(f32, f32) -> H;
     fn FPDFPageObj_SetFillColor(H, c_uint, c_uint, c_uint, c_uint) -> c_int;
     fn FPDFPageObj_SetBlendMode(H, *const c_char);
+    fn FPDFPageObj_NewImageObj(H) -> H;
+    fn FPDFImageObj_LoadJpegFileInline(*mut H, c_int, H, *mut FileAccess) -> c_int;
+    fn FPDFImageObj_SetMatrix(H, f64, f64, f64, f64, f64, f64) -> c_int;
+    fn FPDFPageObj_Destroy(H);
     fn FPDFPath_MoveTo(H, f32, f32) -> c_int;
     fn FPDFPath_LineTo(H, f32, f32) -> c_int;
     fn FPDFPath_Close(H) -> c_int;
@@ -372,6 +395,21 @@ impl Api {
                             .collect();
                         self.add_polys(h, &polys, [205, 214, 226], None);
                     }
+                    for s in &pg.strokes {
+                        let Some(pic) = &s.pic else { continue };
+                        let o = (self.FPDFPageObj_NewImageObj)(doc);
+                        let mut fa = FileAccess { len: pic.jpg.len() as c_ulong, get: read_block, param: &pic.jpg as *const Vec<u8> as *mut c_void };
+                        let mut hp = h;
+                        if (self.FPDFImageObj_LoadJpegFileInline)(&mut hp, 1, o, &mut fa) == 0 {
+                            (self.FPDFPageObj_Destroy)(o);
+                            return Err(format!("{}. sayfadaki resim yazılamadı.", i + 1));
+                        }
+                        let b = s.bbox;
+                        let (p0, px, py) = (map(b[0], b[3]), map(b[2], b[3]), map(b[0], b[1]));
+                        let f = |v: f32| v as f64;
+                        (self.FPDFImageObj_SetMatrix)(o, f(px.0 - p0.0), f(px.1 - p0.1), f(py.0 - p0.0), f(py.1 - p0.1), f(p0.0), f(p0.1));
+                        (self.FPDFPage_InsertObject)(h, o);
+                    }
                     for kind in [Kind::Highlighter, Kind::Pen] {
                         for s in pg.strokes.iter().filter(|s| s.kind == kind) {
                             let polys: Vec<Vec<(f32, f32)>> = ink::outline(s, 3.0)
@@ -435,7 +473,13 @@ mod tests {
         let pen = |c, y: f32| Arc::new(Stroke::new(Kind::Pen, c, false, vec![Pt::new(50.0, y, 10.0), Pt::new(150.0, y, 10.0)]));
         let mut a = Page::new(Source::Blank(Paper::Plain), 200.0, 300.0);
         a.strokes.push(pen([255, 0, 0], 40.0));
-        let b = Page::new(Source::Blank(Paper::Plain), 200.0, 300.0);
+        // Sol yarısı yeşil, sağ yarısı mavi resim: yönü ve yeri doğru yazılmalı.
+        let img = image::RgbImage::from_fn(64, 64, |x, _| image::Rgb(if x < 32 { [0, 200, 0] } else { [0, 0, 200] }));
+        let mut jpg = vec![];
+        image::codecs::jpeg::JpegEncoder::new_with_quality(&mut jpg, 95).encode_image(&img).unwrap();
+        let pic = Arc::new(crate::model::Pic { id: 1, jpg });
+        let mut b = Page::new(Source::Blank(Paper::Plain), 200.0, 300.0);
+        b.strokes.push(Arc::new(Stroke::image(pic, vec![Pt::new(20.0, 200.0, 0.0), Pt::new(120.0, 260.0, 0.0)])));
         let base = Arc::new(api.export(None, None, &[a, b], 0.0).unwrap());
 
         // 2) Onu aç, araya boş sayfa ve kenar alanı ekleyip üzerine yaz.
@@ -460,6 +504,10 @@ mod tests {
         assert_eq!(at(30, 30)[..3], [255, 230, 0]);
         assert_eq!(at(250, 100)[..3], [0, 128, 0], "kenar alanındaki çizim");
         assert_eq!(at(280, 280)[..3], [255, 255, 255]);
+        let img = api.render(&mut d, 2, [300, 300], [0, 0, 300, 300]).unwrap();
+        let near = |p: [u8; 4], c: [i32; 3]| (0..3).all(|k| (p[k] as i32 - c[k]).abs() < 12);
+        assert!(near(img[230 * 300 + 40], [0, 200, 0]) && near(img[230 * 300 + 100], [0, 0, 200]), "resim yeri");
+        assert!(near(img[190 * 300 + 40], [255; 3]) && near(img[230 * 300 + 130], [255; 3]), "resim taşmamalı");
         // Bölge çizimi tam çizimle aynı pikseli vermeli.
         let r = api.render(&mut d, 0, [300, 300], [90, 190, 20, 20]).unwrap();
         assert_eq!(r[10 * 20 + 10][..3], [0, 0, 255]);

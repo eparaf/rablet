@@ -120,6 +120,8 @@ struct Press {
     mode: Option<PenAct>,
     /// İşi basınca yapıldı; bırakınca bir şey kalmadı
     done: bool,
+    /// Gezinmede 2. tuşa basıldığı andaki görünüm; kısa basışta buna dönülür
+    view: Option<(u64, crate::doc::View)>,
     /// Basış uzarsa geri dönülecek araç
     tool: Option<Tool>,
     /// Gezinmede yakınlaştırma ya da uzaklaştırma başladı
@@ -131,7 +133,7 @@ pub const PAD: (Vec2, Vec2) = (vec2(104.0, 72.0), vec2(82.0, 16.0));
 
 /// Tuş bu kadar basılı tutulunca hızlı menü açılır (sn)
 const HOLD: f32 = 0.42;
-/// Gezinmede 2. tuşa bundan kısa basmak moddan çıkarır; uzaklaştırma ancak bu süre dolunca başlar (sn)
+/// Gezinmede 2. tuşa bundan kısa basmak moddan çıkarır; bu arada oynayan sayfa eski yerine döner (sn)
 const TAP: f32 = 0.3;
 /// Çift basışta bırakıştan ikinci basışa en uzun ara (ms)
 const GAP: u128 = 400;
@@ -142,6 +144,8 @@ const TWICE: u128 = 450;
 pub type Input = (Vec<Sample>, Vec<(usize, bool)>);
 
 pub struct Canvas {
+    /// Kısa basışla gezinmeden çıkılınca dönülecek görünüm
+    rewind: Option<(u64, crate::doc::View)>,
     act: Act,
     radial: Option<Radial>,
     pen_down: bool,
@@ -194,6 +198,7 @@ pub struct Canvas {
 impl Default for Canvas {
     fn default() -> Self {
         Self {
+            rewind: None,
             act: Act::None,
             radial: None,
             pen_down: false,
@@ -299,6 +304,11 @@ impl Canvas {
     /// Tuşa yeni basıldıysa 1, sönerek 0
     pub fn glow(&self, btn: usize) -> f32 {
         if self.shown.0 == btn { 1.0 - (self.shown.1.elapsed().as_secs_f32() / 0.4).min(1.0) } else { 0.0 }
+    }
+
+    /// Açık hızlı menünün kapladığı yer
+    pub fn menu_rect(&self) -> Option<Rect> {
+        self.radial.as_ref().map(|r| Rect::from_center_size(r.at, Vec2::splat(2.0 * RING + 52.0)))
     }
 
     fn rect(&self) -> Rect {
@@ -476,7 +486,7 @@ impl Canvas {
             return;
         }
         let mode = self.mode(st);
-        let mut p = Press { btn, at: Instant::now(), pos, mode, done: false, tool: None, began: false };
+        let mut p = Press { btn, at: Instant::now(), pos, mode, done: false, view: None, tool: None, began: false };
         self.shown = (btn, Instant::now());
         let twice = self.tapped.take().is_some_and(|t| btn == 0 && t.elapsed().as_millis() < GAP) && mode.is_none();
         if twice {
@@ -507,6 +517,7 @@ impl Canvas {
         if p.mode == Some(PenAct::Zoom) {
             // `done`: moda girerken alışkanlıkla yapılan çift basış, hemen çıkarmasın.
             if p.btn == 1 && !p.done && p.at.elapsed().as_secs_f32() < TAP {
+                self.rewind = p.view;
                 out.push(Do::Toggle(Tool::Hand));
                 self.log.push(Gest::Press(1));
             }
@@ -530,18 +541,24 @@ impl Canvas {
 
     /// Uzayan basışta hızlı menüyü açar, iki tuşlu modun bekleyen adımlarını uygular.
     fn run_keys(&mut self, ctx: &Context, d: &mut Doc, st: &Settings, out: &mut Vec<Do>) {
+        // Kısa basıp yazmaya döndü: sayfa bastığı andaki yerinde dursun.
+        if let Some((_, v)) = self.rewind.take().filter(|r| r.0 == d.id) {
+            d.set_view(v);
+        }
         if let Some(p) = self.press.as_mut().filter(|p| p.mode == Some(PenAct::Zoom)) {
             let (t, dt) = (p.at.elapsed().as_secs_f32(), ctx.input(|i| i.stable_dt).min(0.05));
-            // Çıkmak için kısa basıyor olabilir: süre dolana kadar sayfa yerinden oynamasın.
-            let wait = if p.btn == 1 { TAP } else { 0.0 };
-            if t < wait {
-                ctx.request_repaint();
-                return;
+            if p.btn == 1 {
+                p.view.get_or_insert_with(|| (d.id, d.view()));
             }
             let first = !std::mem::replace(&mut p.began, true);
             // Başlayınca hemen tepki verir, basılı kaldıkça hızlanır.
-            let rate = 0.4 + 0.8 * ((t - wait) / 0.8).min(1.0);
-            let f = if p.btn == 1 { (-rate * dt).exp() } else if first { 1.1 } else { (rate * dt).exp() };
+            let rate = 0.4 + 0.8 * (t / 0.8).min(1.0);
+            let f = match (p.btn, first) {
+                (0, true) => 1.1,
+                (0, _) => (rate * dt).exp(),
+                (_, true) => 1.0 / 1.1,
+                _ => (-rate * dt).exp(),
+            };
             let at = if self.safe.expand(80.0).contains(p.pos) { p.pos } else { self.safe.center() };
             let b = p.btn;
             d.zoom_at(self.safe, at, f);
@@ -843,8 +860,8 @@ impl Canvas {
     fn width(st: &Settings, k: Kind, p: f32, pen: bool) -> f32 {
         match k {
             Kind::Highlighter => st.hl_w,
-            Kind::Pen if !pen => st.pen_w,
-            Kind::Pen => ink::width_for(st.pen_w, p, st.sensitivity, st.gamma),
+            _ if !pen => st.pen_w,
+            _ => ink::width_for(st.pen_w, p, st.sensitivity, st.gamma),
         }
     }
 
@@ -855,7 +872,10 @@ impl Canvas {
         let mut new = Vec::with_capacity(old.len());
         let mut ch = false;
         for s in old {
-            if st.erase_whole {
+            // Silgi resme değmez; resim kementle seçilip silinir.
+            if s.kind == Kind::Image {
+                new.push(s.clone());
+            } else if st.erase_whole {
                 if ink::hits(s, a, b, r) {
                     ch = true;
                 } else {
@@ -1232,6 +1252,7 @@ impl Canvas {
     #[allow(clippy::too_many_arguments)]
     fn paint_ink(&mut self, p: &Painter, d: &mut Doc, st: &Settings, i: usize, r: Rect, clip: Rect, ppp: f32, settle: bool) {
         let z = d.zoom;
+        d.paint_pics(&p.with_clip_rect(r.intersect(clip)), i, r.min, z);
         let c = d.ink.entry(d.pages[i].id).or_default();
         c.update(&d.pages[i], z, ppp, st.night, settle);
         let k = c.factor(z);
@@ -1413,7 +1434,7 @@ impl Canvas {
         // Basılı duran tuşun ne yapacağı ve dolan çubuğu
         let held = self.press.map(|p| (p, p.at.elapsed().as_secs_f32()));
         let bar = match held {
-            Some((p, t)) if p.mode == Some(PenAct::Zoom) => (p.btn == 1 && !p.done && t < TAP).then(|| ("Şimdi bırakırsan yazmaya döner", t / TAP)),
+            Some((p, _)) if p.mode == Some(PenAct::Zoom) => None,
             Some((_, t)) => (t > 0.08).then(|| ("Basılı tut, hızlı menü açılıyor", (t - 0.08) / (HOLD - 0.08))),
             None => None,
         };
@@ -1480,10 +1501,9 @@ impl Canvas {
         }
         for (i, (keys, t)) in rows.into_iter().enumerate() {
             let mid = y + 10.0;
-            // Şu an çalışan satır vurgulanır; gezinmede 2. tuşun iki satırı var: kısa ve uzun basış.
+            // Şu an çalışan satır vurgulanır; gezinmede basılı tuşun yakınlaştırma satırı.
             let on = held.is_some_and(|(p, _)| match (p.mode, bar.is_some()) {
-                (Some(PenAct::Zoom), true) => i == 2,
-                (Some(PenAct::Zoom), false) => i == p.btn,
+                (Some(PenAct::Zoom), _) => i == p.btn,
                 (_, true) => keys.len() == 2,
                 _ => keys == [p.btn],
             });

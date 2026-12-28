@@ -70,9 +70,23 @@ pub const TIMER: &str = "timer";
 pub const TRASH: &str = "trash";
 pub const WARNING: &str = "warning";
 pub const WAVE_SINE: &str = "wave-sine";
+pub const ARROWS_CLOCKWISE: &str = "arrows-clockwise";
+pub const LAYOUT: &str = "layout";
+pub const SKIP_BACK: &str = "skip-back";
+pub const SKIP_FORWARD: &str = "skip-forward";
+pub const VIDEO_CAMERA: &str = "video-camera";
+pub const YOUTUBE_LOGO: &str = "youtube-logo";
+pub const SCISSORS: &str = "scissors";
 pub const X: &str = "x";
 
 const SVGS: &[(&str, &str, &str)] = &[
+    ("scissors", include_str!("../assets/icons/scissors.svg"), include_str!("../assets/icons/scissors-fill.svg")),
+    ("youtube-logo", include_str!("../assets/icons/youtube-logo.svg"), include_str!("../assets/icons/youtube-logo-fill.svg")),
+    ("video-camera", include_str!("../assets/icons/video-camera.svg"), include_str!("../assets/icons/video-camera-fill.svg")),
+    ("skip-forward", include_str!("../assets/icons/skip-forward.svg"), include_str!("../assets/icons/skip-forward-fill.svg")),
+    ("skip-back", include_str!("../assets/icons/skip-back.svg"), include_str!("../assets/icons/skip-back-fill.svg")),
+    ("layout", include_str!("../assets/icons/layout.svg"), include_str!("../assets/icons/layout-fill.svg")),
+    ("arrows-clockwise", include_str!("../assets/icons/arrows-clockwise.svg"), include_str!("../assets/icons/arrows-clockwise-fill.svg")),
     ("align-center-horizontal", include_str!("../assets/icons/align-center-horizontal.svg"), include_str!("../assets/icons/align-center-horizontal-fill.svg")),
     ("arrow-counter-clockwise", include_str!("../assets/icons/arrow-counter-clockwise.svg"), include_str!("../assets/icons/arrow-counter-clockwise-fill.svg")),
     ("arrow-u-up-left", include_str!("../assets/icons/arrow-u-up-left.svg"), include_str!("../assets/icons/arrow-u-up-left-fill.svg")),

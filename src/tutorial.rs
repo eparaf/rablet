@@ -268,6 +268,10 @@ impl App {
         let hover = ctx.data(|d| d.get_temp::<bool>(Id::new("mod-ustunde"))).unwrap_or(false);
         // Alçak pencerede rıhtımın üstünü örtmesin: orada kalemin yanındaki gösterge yeter.
         let compact = covers && !hover && pair.is_none() && (s.height() < 760.0 || self.canvas.since_switch() > 2.5);
+        // Video açıkken tuval alçalır; rozet rıhtımın düğmelerini örtmesin, seçili araç orada zaten belli.
+        if compact && s.height() < 430.0 {
+            return;
+        }
         if covers && !compact {
             ctx.request_repaint_after(std::time::Duration::from_millis(300));
         }

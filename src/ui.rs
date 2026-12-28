@@ -5,6 +5,7 @@ use crate::doc::{Fit, State};
 use crate::driver;
 use crate::ink;
 use crate::model::{Paper, Source};
+use crate::pdfium::paper_rects;
 use crate::store::{PenAct, PenInput, Recent, Tool};
 use crate::theme::{self, bold, btn, icon_btn, medium, mix, pal, segmented, slider, swatch, title, toggle, Look, Pal};
 use eframe::egui::{self, *};
@@ -15,7 +16,7 @@ use std::time::Duration;
 pub const THUMB_PX: u32 = 181;
 
 /// Başlangıç ekranının büyük eylem kartı.
-fn big_card(ui: &mut Ui, p: &Pal, w: f32, icon: &'static str, name: &str, sub: &str, tint: Color32) -> Response {
+pub fn big_card(ui: &mut Ui, p: &Pal, w: f32, icon: &'static str, name: &str, sub: &str, tint: Color32) -> Response {
     let (r, resp) = ui.allocate_exact_size(vec2(w, 84.0), Sense::click());
     let h = ui.ctx().animate_bool_with_time(resp.id, resp.hovered(), 0.14);
     let r2 = if resp.is_pointer_button_down_on() { r.shrink(1.5) } else { r };
@@ -92,7 +93,7 @@ fn row_label(ui: &mut Ui, p: &Pal, s: &str) {
     ui.painter().text(r.left_center(), Align2::LEFT_CENTER, s, FontId::proportional(14.5), p.dim);
 }
 
-fn label(ui: &Ui, s: &str, f: FontId, c: Color32, at: Pos2, w: f32) {
+pub fn label(ui: &Ui, s: &str, f: FontId, c: Color32, at: Pos2, w: f32) {
     let mut j = text::LayoutJob::simple_singleline(s.into(), f, c);
     j.wrap = text::TextWrapping::truncate_at_width(w);
     let g = ui.fonts_mut(|f| f.layout_job(j));
@@ -120,6 +121,19 @@ fn pick_row(ui: &mut Ui, p: &Pal, icon: &'static str, name: &str, sub: &str, on:
     resp
 }
 
+/// Sayfalar panelinde yapılan iş. Sayılar sayfa sırasıdır.
+#[derive(Clone, Copy)]
+pub enum PageOp {
+    Before(usize),
+    After(usize),
+    Twin(usize),
+    Delete(usize),
+    /// `None`: bütün boş sayfalar
+    Paper(Option<usize>, Paper),
+    /// Sayfa, önüne konacağı sıra
+    Move(usize, usize),
+}
+
 impl App {
     pub fn ui(&mut self, ctx: &Context) {
         let p = pal(self.st.light_ui);
@@ -128,15 +142,21 @@ impl App {
             return;
         }
         self.top_bar(ctx, &p);
+        let modal = self.settings_open || self.help_open || self.sync.open || self.sync.ask.is_some();
         let ready = self.active.is_some_and(|i| self.docs[i].state == State::Ready);
         if ready && self.st.panel {
             self.sidebar(ctx, &p);
         }
+        self.video_band(ctx, &p);
         let input = self.pen.as_ref().map(|q| q.drain()).unwrap_or_default();
+        if self.video.open && (!input.0.is_empty() || ctx.input(|i| i.pointer.any_pressed())) {
+            if let Some(q) = &self.pen {
+                q.refocus();
+            }
+        }
         CentralPanel::default().frame(Frame::new().fill(p.desk)).show(ctx, |ui| match self.active {
             None => self.home(ui, &p),
             Some(i) if ready => {
-                let modal = self.settings_open || self.help_open || self.sync.open || self.sync.ask.is_some();
                 let d = &mut self.docs[i];
                 let acts = self.canvas.show(ui, d, &self.st, &p, &input, &self.worker, modal);
                 d.trim(&self.st);
@@ -171,6 +191,7 @@ impl App {
         self.sync_window(ctx, &p);
         self.sync_ask(ctx, &p);
         self.show_toasts(ctx, &p);
+        self.video_place(ctx, modal);
     }
 
     // ------------------------------------------------------------ üst çubuk
@@ -187,7 +208,7 @@ impl App {
                     self.scroll_thumb = true;
                 }
                 ui.add_space(4.0);
-                let right = if self.active.is_some() { 540.0 } else { 420.0 };
+                let right = if self.active.is_some() { 582.0 } else { 420.0 };
                 let w = (ui.available_width() - right).max(120.0);
                 let (mut go, mut close) = (None, None);
                 ui.allocate_ui_with_layout(vec2(w, 38.0), Layout::left_to_right(Align::Center), |ui| {
@@ -257,6 +278,9 @@ impl App {
                             f.open ^= true;
                             f.focus = f.open;
                         }
+                    }
+                    if self.active.is_some() && icon_btn(ui, p, ic::VIDEO_CAMERA, "Video dersler (V)", self.video.open, true, 38.0).clicked() {
+                        self.video_toggle(ctx);
                     }
                     self.timer_pill(ui, p);
                     // Ana ekranda kendi düğmesi var.
@@ -365,6 +389,8 @@ impl App {
                         });
                         ui.add_space(6.0);
                     }
+                    self.video_home(ui, p, cw);
+                    ui.add_space(8.0);
                     self.tablet_card(ui, p);
                     ui.add_space(16.0);
                     if !self.st.recents.is_empty() {
@@ -680,7 +706,10 @@ impl App {
             let mut go = None;
             match self.side {
                 SideTab::Library => self.library(ui, p),
-                SideTab::Pages => go = self.thumbs(ui, p, i),
+                SideTab::Pages => {
+                    self.page_bar(ui, p, i);
+                    go = self.thumbs(ui, p, i);
+                }
                 SideTab::Outline => {
                     let d = &self.docs[i];
                     if d.outline.is_empty() {
@@ -724,7 +753,84 @@ impl App {
         });
     }
 
+    /// Sayfalar listesinin üstü: seçili sayfaya ekleme, çoğaltma, silme ve kâğıt türü.
+    fn page_bar(&mut self, ui: &mut Ui, p: &Pal, i: usize) {
+        let mut op = None;
+        let (c, n) = (self.docs[i].cur, self.docs[i].pages.len());
+        let paper = if let Source::Blank(k) = self.docs[i].pages[c].src { Some(k) } else { None };
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = 4.0;
+            if btn(ui, p, Some(ic::FILE_PLUS), "Sayfa ekle", Look::Main, 36.0).on_hover_text("Seçili sayfanın arkasına ekler").clicked() {
+                op = Some(PageOp::After(c));
+            }
+            if icon_btn(ui, p, ic::COPY_SIMPLE, "Seçili sayfayı çoğalt", false, paper.is_some(), 36.0).clicked() && paper.is_some() {
+                op = Some(PageOp::Twin(c));
+            }
+            let del = paper.is_some() && n > 1;
+            if icon_btn(ui, p, ic::TRASH, "Seçili sayfayı sil", false, del, 36.0).clicked() && del {
+                op = Some(PageOp::Delete(c));
+            }
+        });
+        if let Some(mut k) = paper {
+            if segmented(ui, p, &mut k, &Paper::ALL) {
+                op = Some(PageOp::Paper(Some(c), k));
+            }
+            let mixed = self.docs[i].pages.iter().any(|q| matches!(q.src, Source::Blank(x) if x != k));
+            if mixed && btn(ui, p, None, "Bu kâğıdı bütün sayfalara uygula", Look::Ghost, 30.0).clicked() {
+                op = Some(PageOp::Paper(None, k));
+            }
+        } else {
+            ui.label(RichText::new("PDF'in kendi sayfaları yerinde kalır; eklediğin sayfaları sürükleyebilirsin.").size(12.0).color(p.dim));
+        }
+        ui.add_space(4.0);
+        if let Some(op) = op {
+            self.page_op(i, op);
+        }
+    }
+
+    pub fn page_op(&mut self, i: usize, op: PageOp) {
+        let single = self.st.single_page;
+        let d = &mut self.docs[i];
+        let was = d.pages[d.cur].id;
+        let mut to = None;
+        match op {
+            PageOp::Before(k) => {
+                d.insert_before(k, self.st.paper);
+                to = Some(k);
+            }
+            PageOp::After(k) => {
+                d.insert_blank(k, self.st.paper);
+                to = Some(k + 1);
+            }
+            PageOp::Twin(k) => {
+                d.duplicate_blank(k);
+                to = Some(k + 1);
+            }
+            PageOp::Delete(k) => {
+                d.delete_blank(k);
+                self.toast("Sayfa silindi. Geri almak için Ctrl+Z.", false);
+            }
+            PageOp::Paper(k, paper) => {
+                d.set_paper(k, paper);
+                self.st.paper = paper;
+            }
+            PageOp::Move(a, b) => {
+                to = Some(d.move_page(a, b));
+            }
+        }
+        let d = &mut self.docs[i];
+        d.cur = d.cur.min(d.pages.len() - 1);
+        d.relayout(single);
+        // Başka bir sayfa değiştiyse okunan sayfa ekranda kalsın.
+        let to = to.or_else(|| d.page_index(was).filter(|k| *k != d.cur));
+        if let Some(k) = to {
+            self.act(Do::Goto(k));
+            self.scroll_thumb = true;
+        }
+    }
+
     fn thumbs(&mut self, ui: &mut Ui, p: &Pal, i: usize) -> Option<usize> {
+        let mut op = None;
         let d = &mut self.docs[i];
         let (w, night) = (168.0, self.st.night);
         let ppp = ui.ctx().pixels_per_point();
@@ -735,8 +841,17 @@ impl App {
         let jump = std::mem::take(&mut self.scroll_thumb);
         ScrollArea::vertical().auto_shrink(false).show_viewport(ui, |ui, view| {
             let (all, _) = ui.allocate_exact_size(vec2(ui.available_width(), total), Sense::hover());
+            // Sürüklenen sayfa ve bırakılacağı aralık
+            let held = ui.ctx().dragged_id().and_then(|id| (0..d.pages.len()).find(|k| d.loose(*k) && ui.id().with(("su", d.pages[*k].id)) == id));
+            let ptr = ui.input(|i| i.pointer.interact_pos());
+            let mut slot = 0;
+            let mut line = all.min.y + 1.0;
             let mut y = 0.0;
             for (k, h) in hs.iter().enumerate() {
+                if ptr.is_some_and(|q| q.y > all.min.y + y + h / 2.0) {
+                    slot = k + 1;
+                    line = all.min.y + y + h;
+                }
                 let cell = Rect::from_min_size(all.min + vec2(0.0, y), vec2(all.width(), *h));
                 let vis = y + h >= view.min.y && y <= view.max.y;
                 y += h;
@@ -748,7 +863,30 @@ impl App {
                     continue;
                 }
                 let r = Rect::from_min_size(pos2(cell.center().x - w / 2.0, cell.min.y + 4.0), vec2(w, h - 30.0));
-                let resp = ui.interact(cell, ui.id().with(("kr", d.pages[k].id)), Sense::click());
+                let mut resp = ui.interact(cell, ui.id().with(("kr", d.pages[k].id)), Sense::click());
+                let loose = d.loose(k);
+                if loose {
+                    // Yalnız resmin üstü sürükler; yanındaki boşluk listeyi kaydırmaya kalır.
+                    let g = ui.interact(r, ui.id().with(("su", d.pages[k].id)), Sense::click_and_drag());
+                    if g.drag_stopped() && slot != k && slot != k + 1 {
+                        op = Some(PageOp::Move(k, slot));
+                    }
+                    resp = resp | g;
+                }
+                resp.context_menu(|ui| {
+                    ui.set_width(210.0);
+                    for (icon, t, o, on) in [
+                        (ic::FILE_PLUS, "Önüne sayfa ekle", PageOp::Before(k), true),
+                        (ic::FILE_PLUS, "Arkasına sayfa ekle", PageOp::After(k), true),
+                        (ic::COPY_SIMPLE, "Çoğalt", PageOp::Twin(k), loose),
+                        (ic::TRASH, "Sil", PageOp::Delete(k), loose && hs.len() > 1),
+                    ] {
+                        if on && btn(ui, p, Some(icon), t, Look::Ghost, 36.0).clicked() {
+                            op = Some(o);
+                            ui.close();
+                        }
+                    }
+                });
                 let paint = ui.painter().with_clip_rect(ui.clip_rect());
                 paint.add(theme::shadow(p).as_shape(r, 3.0));
                 paint.rect_filled(r, 3.0, if night { crate::worker::night([255; 3]) } else { Color32::WHITE });
@@ -764,6 +902,21 @@ impl App {
                     }
                 }
                 let z = r.width() / d.page_w(k);
+                let inner = paint.with_clip_rect(r.intersect(ui.clip_rect()));
+                if let Source::Blank(kind) = d.pages[k].src {
+                    let col = if night { Color32::from_rgb(52, 58, 68) } else { Color32::from_rgb(214, 222, 232) };
+                    let mut m = Mesh::default();
+                    for (n, q) in paper_rects(kind, d.page_w(k), d.pages[k].h).into_iter().enumerate() {
+                        // Küçük boyda noktaların yarısı yeter.
+                        if kind == Paper::Dots && n % 2 == 1 {
+                            continue;
+                        }
+                        let c = r.min + vec2(q[0] + q[2], q[1] + q[3]) * z / 2.0;
+                        m.add_colored_rect(Rect::from_center_size(c, (vec2(q[2] - q[0], q[3] - q[1]) * z).max(Vec2::splat(0.8))), col);
+                    }
+                    inner.add(egui::Shape::mesh(m));
+                }
+                d.paint_pics(&inner, k, r.min, z);
                 let c = d.thumb_ink.entry(d.pages[k].id).or_default();
                 c.update(&d.pages[k], z, ppp, night, true);
                 for (col, tris) in &c.hl {
@@ -790,12 +943,36 @@ impl App {
                 if resp.clicked() {
                     go = Some(k);
                 }
+                if held == Some(k) {
+                    paint.rect_filled(r, 3.0, p.bar.gamma_multiply(0.6));
+                }
+            }
+            if let (Some(k), Some(q)) = (held, ptr) {
+                ui.ctx().set_cursor_icon(CursorIcon::Grabbing);
+                let clip = ui.clip_rect();
+                let paint = ui.painter().with_clip_rect(clip);
+                if slot != k && slot != k + 1 {
+                    let x = Rangef::new(all.center().x - w / 2.0, all.center().x + w / 2.0);
+                    paint.hline(x, line, Stroke::new(4.0, p.accent));
+                }
+                let g = Rect::from_center_size(q, vec2(118.0, 38.0));
+                theme::plate(&paint, g, 14.0, p, 1.0);
+                paint.text(g.center(), Align2::CENTER_CENTER, format!("{}. sayfa", k + 1), bold(14.0), p.text);
+                // Kenara gelince liste kendiliğinden kayar.
+                let near = (clip.min.y + 50.0 - q.y).max(0.0) - (q.y - clip.max.y + 50.0).max(0.0);
+                if near != 0.0 {
+                    ui.scroll_with_delta(vec2(0.0, near.clamp(-50.0, 50.0) * 0.3));
+                    ui.ctx().request_repaint();
+                }
             }
         });
         if d.thumb_ink.len() > 80 {
             d.thumb_ink.clear();
         }
         *THUMB_WANT.lock().unwrap() = want;
+        if let Some(op) = op {
+            self.page_op(i, op);
+        }
         go
     }
 
@@ -1343,7 +1520,7 @@ impl App {
                     ("B", "Araya boş sayfa"), ("F", "Sayfayı işaretle"),
                     ("Ctrl+F", "Metin ara"), ("Ctrl+E", "Çözümlü PDF kaydet"),
                     ("Ctrl+0 / Ctrl+9", "Genişliğe, sayfaya sığdır"), ("N / F11", "Gece modu, tam ekran"),
-                    ("Ctrl+Tab", "Sekme değiştir"), ("C", "Sayfayı ortala"), ("M", "Gezinme modu"), ("Shift (şekilde)", "Kare, daire, 15° açı"),
+                    ("Ctrl+Tab", "Sekme değiştir"), ("C", "Sayfayı ortala"), ("M", "Gezinme modu"), ("V / K", "Video dersler, oynat-duraklat"), ("X", "Videodan kes, notuna yapıştır"), (",  ve  .", "Videoda 10 sn geri, ileri"), ("Shift (şekilde)", "Kare, daire, 15° açı"),
                 ];
                 for (i, (a, b)) in k.iter().enumerate() {
                     ui.label(RichText::new(*a).font(bold(14.0)));

@@ -7,7 +7,19 @@ Grafik tablet (XP-Pen Star G640) için PDF çözüm uygulaması. Rust, egui, PDF
 - Kitaplık: eklenen PDF'ler `%APPDATA%\Rablet\pdf` altına kopyalanır; açık sekmeler sonraki açılışta geri gelir.
 - Çözümlü PDF: Ctrl+E.
 - PDF eşitle: ana ekranda sağ üstteki, belge açıkken üst çubuktaki düğme; seçtiğin PDF ve defterleri notlarıyla birlikte aynı ağdaki öbür Rablet'lere yazar. Öbür bilgisayarda Rablet açık olmalı ve bir kez "PDF eşitle"ye basılmış olmalı. İlk gönderimde orada kod onaylanır. Üstüne yazılan notların son 5 hâli `notlar\yedek` altında kalır. Aktarım şifresizdir; güvendiğin ağda kullan.
-- Kalem tuşları, yazarken: 1. tuşa çift basış silgi/kalem, 2. tuşa basış gezinme modu, birini basılı tutmak hızlı menü. Gezinmede: kalem kaydırır, 1. tuş basılı tuttukça yakınlaştırır, 2. tuş basılı tuttukça uzaklaştırır, 2. tuşa kısa basış yazmaya döndürür; hızlı menü açılmaz. Kalemin yanındaki kart o an hangi tuşun ne yaptığını gösterir.
+- Kalem tuşları, yazarken: 1. tuşa çift basış silgi/kalem, 2. tuşa basış gezinme modu, birini basılı tutmak hızlı menü. Gezinmede: kalem kaydırır, 1. tuş basılı tuttukça yakınlaştırır, 2. tuş basılı tuttukça uzaklaştırır, 2. tuşa kısa basış yazmaya döndürür (sayfa bastığın andaki yerinde kalır); hızlı menü açılmaz. Kalemin yanındaki kart o an hangi tuşun ne yaptığını gösterir.
+- Sayfalar paneli: "Sayfa ekle", çoğalt, sil ve kâğıt türü (kareli, çizgili, noktalı, düz) seçili sayfaya uygulanır. Küçük resmi tutup sürükleyince sıra değişir; sağ tık öne ya da arkaya ekler. PDF'in kendi sayfaları yerinde kalır, yalnız defter sayfaları ve sonradan eklenenler taşınır, silinir. Hepsi Ctrl+Z ile geri alınır.
+
+## Video dersler
+
+Ana ekrandaki "Video dersler" bölümü ya da belge açıkken üst çubuktaki kamera düğmesi (V). Video ve notlar aynı pencerede durur, notlar kendi başına kayar.
+
+- Hazır listeler: Mert Hoca TYT, AYT ve geometri (`assets/videolar/hazir.json`). Yeni liste için playlist ya da video bağlantısını yapıştır; listedeki yenile düğmesi sonradan eklenen videoları getirir.
+- Yer: üstte, solda, sağda ya da serbest. Videoyu adından tutup sürükle, ekranın kenarına bırakınca oraya oturur. Boyu kenarından, notlarla arasındaki çubuktan ya da Küçük / Orta / Büyük düğmelerinden değişir.
+- Tuşlar: K oynat-duraklat, `,` ve `.` 10 saniye geri-ileri. Kalınan yer, hız ve izlenenler `%APPDATA%\Rablet\videolar.json` içinde.
+- Videodan kesme: makas düğmesi ya da X. Video durur, alan çizilir (dokunuş bütün kareyi alır), resim sayfaya yapışır ve Windows panosuna da kopyalanır. Kementle taşınır, köşesinden boyutlanır, silinir; dışa aktarılan PDF'e de yazılır. Silgi resme değmez.
+- Reklamlar oynatıcıya ulaşmadan ayıklanır; kaçan olursa sesi kapatılıp sonuna atlanır (`oynatici.js`). YouTube düzenini değiştirirse bu betik güncellenmelidir.
+- Video, gömme penceresinde değil kendi YouTube sayfasında oynar (WebView2, Windows'la gelir); gömmeye kapalı videolar da açılır. YouTube hesabı isteyen gizli, üyelere özel ya da yaş sınırlı videolar açılmaz.
 
 ## Ders kitapları
 
@@ -44,5 +56,6 @@ GitHub sürümü: `kurulum\paketle.ps1 -Derleme` (sürücüsüz; eski kurulumun 
 | `icons.rs`, `theme.rs`, `preview.rs` | SVG ikonlar ve kalem çizimleri, tema, kitaplık önizlemeleri |
 | `keytest.rs` | Tuş testi penceresi (`Rablet.exe --tus-testi`), kaydı `%LOCALAPPDATA%\rablet-tus-testi.txt` |
 | `tutorial.rs` | Eğitim ve mod göstergesi |
+| `video/` | Video modu: listeler ve izleme kaydı (`mod.rs`), arayüz (`panel.rs`), videodan kesme (`kes.rs`), gömülü tarayıcı (`web.rs`), YouTube betikleri (`oynatici.js`, `liste.js`) |
 | `dersler.rs` | Uygulamayla gelen ders kitapları |
 | `ui.rs`, `app.rs`, `doc.rs`, `store.rs` | Arayüz, belgeler, kayıt |

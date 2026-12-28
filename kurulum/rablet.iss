@@ -1,7 +1,7 @@
 ﻿; Rablet kurulum paketi. Derleme: kurulum\paketle.ps1
 ; /DSurucu verilmezse sürücüsüz paket çıkar (GitHub sürümü). Eski kurulumun üstüne kurulur; notlar ve ayarlar %APPDATA%\Rablet içindedir, dokunulmaz.
 ; Yönetici izni istemez; yalnızca XP-Pen sürücüsü kendi iznini ister.
-#define Surum "1.1.0"
+#define Surum "1.3.0"
 #ifndef Exe
   #error Exe yolu verilmedi (/DExe=...)
 #endif

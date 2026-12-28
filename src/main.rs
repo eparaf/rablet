@@ -20,6 +20,7 @@ mod sync;
 mod theme;
 mod tutorial;
 mod ui;
+mod video;
 mod worker;
 
 /// Kurulum sihirbazındaki seçimleri kaydeder: `--kur tema=acik alan=oran cift=silgi egitim=evet`

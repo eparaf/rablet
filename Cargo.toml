@@ -1,6 +1,6 @@
 [package]
 name = "rablet"
-version = "1.1.0"
+version = "1.3.0"
 edition = "2021"
 description = "Grafik tablet için PDF çözüm uygulaması"
 
@@ -14,7 +14,8 @@ rfd = "0.15"
 serde = { version = "1", features = ["derive", "rc"] }
 serde_json = "1"
 sha2 = "0.10"
-image = { version = "0.25", default-features = false, features = ["png"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+base64 = "0.22"
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.60", features = [
@@ -22,6 +23,9 @@ windows-sys = { version = "0.60", features = [
   "Win32_UI_Input_Pointer", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_Controls",
   "Win32_System_LibraryLoader", "Win32_System_Threading", "Win32_System_Diagnostics_ToolHelp",
   "Win32_UI_HiDpi", "Win32_Security_Cryptography" ] }
+# Video modu: pencerenin içindeki YouTube görünümü
+webview2-com = "0.39"
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_System_Com", "Win32_UI_Shell"] }
 
 [build-dependencies]
 winresource = "0.1"

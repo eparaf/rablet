@@ -1,4 +1,5 @@
 //! Belge modeli: sayfalar, çizgiler, geri alma geçmişi.
+use base64::{engine::general_purpose::STANDARD as B64, Engine};
 use serde::{Deserialize, Serialize};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
@@ -24,6 +25,15 @@ impl Pt {
 pub enum Kind {
     Pen,
     Highlighter,
+    /// Sayfaya yapıştırılmış resim: `pts` sol üst ve sağ alt köşesidir
+    Image,
+}
+
+/// Yapıştırılan resmin verisi (JPEG). Taşınınca, kopyalanınca paylaşılır.
+#[derive(Debug)]
+pub struct Pic {
+    pub id: u64,
+    pub jpg: Vec<u8>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -36,6 +46,7 @@ pub struct Stroke {
     pub pts: Vec<Pt>,
     /// Kalınlık dahil sınır kutusu: x0, y0, x1, y1
     pub bbox: [f32; 4],
+    pub pic: Option<Arc<Pic>>,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -44,11 +55,17 @@ struct StrokeData {
     c: [u8; 3],
     s: bool,
     p: Vec<f32>,
+    /// Resim, base64. Türü `Pen` yazılır: eski Rablet sürümleri not dosyasını bozuk saymasın.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    i: Option<String>,
 }
 
 impl From<StrokeData> for Stroke {
     fn from(d: StrokeData) -> Self {
         let pts = d.p.chunks_exact(3).map(|c| Pt::new(c[0], c[1], c[2])).collect();
+        if let Some(jpg) = d.i.and_then(|i| B64.decode(i).ok()).filter(|_| d.p.len() == 6) {
+            return Stroke::image(Arc::new(Pic { id: next_id(), jpg }), pts);
+        }
         Stroke::new(d.k, d.c, d.s, pts)
     }
 }
@@ -57,7 +74,8 @@ impl From<Stroke> for StrokeData {
     fn from(s: Stroke) -> Self {
         let r = |v: f32| (v * 100.0).round() / 100.0;
         let p = s.pts.iter().flat_map(|p| [r(p.x), r(p.y), r(p.w)]).collect();
-        StrokeData { k: s.kind, c: s.color, s: s.smooth, p }
+        let k = if s.kind == Kind::Image { Kind::Pen } else { s.kind };
+        StrokeData { k, c: s.color, s: s.smooth, p, i: s.pic.map(|q| B64.encode(&q.jpg)) }
     }
 }
 
@@ -71,7 +89,11 @@ impl Stroke {
             b[2] = b[2].max(p.x + h);
             b[3] = b[3].max(p.y + h);
         }
-        Self { kind, color, smooth, pts, bbox: b }
+        Self { kind, color, smooth, pts, bbox: b, pic: None }
+    }
+
+    pub fn image(pic: Arc<Pic>, corners: Vec<Pt>) -> Self {
+        Self { pic: Some(pic), ..Self::new(Kind::Image, [0; 3], false, corners) }
     }
 
     /// `origin` etrafında ölçekleyip taşır.
@@ -87,7 +109,7 @@ impl Stroke {
                 )
             })
             .collect();
-        Stroke::new(self.kind, self.color, self.smooth, pts)
+        Stroke { pic: self.pic.clone(), ..Stroke::new(self.kind, self.color, self.smooth, pts) }
     }
 }
 
@@ -243,6 +265,17 @@ mod tests {
         assert_eq!(pages.len(), 3);
         assert_eq!(pages[2].strokes.len(), 1);
         assert!(!h.can_redo());
+    }
+
+    #[test]
+    fn image_survives_json_and_moves_whole() {
+        let s = Stroke::image(Arc::new(Pic { id: 1, jpg: vec![255, 216, 0, 7] }), vec![Pt::new(10.0, 20.0, 0.0), Pt::new(110.0, 70.0, 0.0)]);
+        let j = serde_json::to_string(&s).unwrap();
+        assert!(j.contains("\"k\":\"Pen\""), "eski sürüm okuyabilmeli");
+        let b: Stroke = serde_json::from_str(&j).unwrap();
+        assert_eq!((b.kind, b.pic.as_ref().unwrap().jpg.as_slice()), (Kind::Image, &[255u8, 216, 0, 7][..]));
+        let m = b.transformed((10.0, 20.0), 2.0, (5.0, 0.0));
+        assert_eq!((m.bbox, m.pic.is_some()), ([15.0, 20.0, 215.0, 120.0], true));
     }
 
     #[test]

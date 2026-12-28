@@ -13,6 +13,8 @@ pub struct Dev {
     /// Oynatılacak ham kalem akışı: (durum baytı, x, y, basınç), 5 ms arayla
     play: std::collections::VecDeque<(u8, f32, f32, f32)>,
     clock: Option<std::time::Instant>,
+    /// Bir sonraki karede verilecek fare olayları
+    pub mouse: Vec<Event>,
 }
 
 impl Dev {
@@ -153,6 +155,44 @@ pub fn tick(a: &mut App, ctx: &Context) {
                 t.sort_by(f32::total_cmp);
                 let q = |k: f32| t.get(((t.len() as f32 - 1.0) * k) as usize).copied().unwrap_or(0.0) * 1000.0;
                 let _ = std::fs::write(dir.join(n), format!("kare={} ortanca={:.2}ms p95={:.2}ms en={:.2}ms\n", t.len(), q(0.5), q(0.95), q(1.0)));
+            }
+            ["video", i] => {
+                let id = a.video.st.lists[i.parse::<usize>().unwrap_or(0)].id.clone();
+                a.video_open(ctx, &id);
+            }
+            ["vplay", l, i] => {
+                let l = a.video.st.lists[l.parse::<usize>().unwrap_or(0)].clone();
+                a.video_play(ctx, &l.id, &l.videos[i.parse::<usize>().unwrap_or(0)].id);
+            }
+            ["vadd", s] => a.video_add(ctx, s),
+            ["vtoggle"] => a.video_toggle(ctx),
+            ["vlists"] => a.video.shown = None,
+            ["vtell", s] => a.video.tell(s),
+            ["vrate", r] => a.video_rate(r.parse().unwrap_or(1.0)),
+            ["vsize", s] => a.video.st.view.size = s.parse().unwrap_or(0.5),
+            ["vplace", s, t] => {
+                use crate::video::{Place, Side};
+                a.video.st.view.place = [Place::Top, Place::Left, Place::Right, Place::Free][s.parse::<usize>().unwrap_or(0)];
+                a.video.st.view.side = [Side::Start, Side::Mid, Side::End][t.parse::<usize>().unwrap_or(1)];
+            }
+            ["vfree", x, y, w] => a.video.st.view.free = [x, y, w].map(|v| v.parse().unwrap_or(400.0)),
+            ["fare", x, y, b] => {
+                // Fareyi taklit eder: b=1 basar, 0 bırakır, - yalnızca taşır
+                let q = eframe::egui::pos2(x.parse().unwrap_or(0.0), y.parse().unwrap_or(0.0));
+                a.dev.mouse.push(Event::PointerMoved(q));
+                if *b != "-" {
+                    a.dev.mouse.push(Event::PointerButton { pos: q, button: eframe::egui::PointerButton::Primary, pressed: *b == "1", modifiers: Default::default() });
+                }
+            }
+            // Panoda resim varken Ctrl+V: yalnız tuşun bırakılışı görünür
+            ["vbirak"] => a.dev.mouse.push(Event::Key { key: eframe::egui::Key::V, physical_key: None, pressed: false, repeat: false, modifiers: Default::default() }),
+            ["vkes"] => a.snip_start(),
+            ["vshot", n] => a.video.shot(dir.join(n)),
+            ["vdump", n] => {
+                let v = &a.video;
+                let l = &v.live;
+                let ls: Vec<_> = v.st.lists.iter().map(|l| (l.id.as_str(), l.title.as_str(), l.videos.len())).collect();
+                let _ = std::fs::write(dir.join(n), format!("cur={:?} s={} t={:.1} d={:.1} h={} m={} rect={:?} okuma={} seen={:?}\nlists={ls:?}\n", v.cur, l.s, l.t, l.d, l.h, l.m, v.rect, v.reading(), v.st.seen.iter().map(|(k, s)| (k, s.t, s.done)).collect::<Vec<_>>()));
             }
             ["quit"] => ctx.send_viewport_cmd(ViewportCommand::Close),
             ["dump", n] => {

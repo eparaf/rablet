@@ -189,6 +189,16 @@ impl Pen {
         self.hwnd
     }
 
+    /// Klavye odağı videodaysa geri alır; kalem tuşları ve kısayollar yine Rablet'e gelir.
+    pub fn refocus(&self) {
+        let h = self.hwnd as HWND;
+        unsafe {
+            if windows_sys::Win32::UI::WindowsAndMessaging::GetForegroundWindow() == h && windows_sys::Win32::UI::Input::KeyboardAndMouse::GetFocus() != h {
+                windows_sys::Win32::UI::Input::KeyboardAndMouse::SetFocus(h);
+            }
+        }
+    }
+
     pub fn wintab_open(&self) -> bool {
         self.s.q.lock().unwrap().wintab.is_some()
     }

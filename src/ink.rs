@@ -1,7 +1,5 @@
 //! Mürekkep motoru: yumuşatma, basınç eğrisi, çizgi geometrisi, silgi, kement, şekiller.
-#[cfg(test)]
-use crate::model::Kind;
-use crate::model::{Pt, Stroke};
+use crate::model::{Kind, Pt, Stroke};
 use eframe::egui::{Color32, Mesh, Pos2};
 use std::f32::consts::{PI, TAU};
 
@@ -276,6 +274,9 @@ pub fn hits(s: &Stroke, a: (f32, f32), b: (f32, f32), r: f32) -> bool {
     if a.0.max(b.0) + r < k[0] || a.0.min(b.0) - r > k[2] || a.1.max(b.1) + r < k[1] || a.1.min(b.1) - r > k[3] {
         return false;
     }
+    if s.kind == Kind::Image {
+        return true;
+    }
     let p = &s.pts;
     if p.len() == 1 {
         return seg_dist((p[0].x, p[0].y), a, b) <= r + p[0].w * 0.5;
@@ -345,6 +346,10 @@ fn inside(poly: &[(f32, f32)], x: f32, y: f32) -> bool {
 pub fn lassoed(s: &Stroke, poly: &[(f32, f32)]) -> bool {
     if poly.len() < 3 {
         return false;
+    }
+    if s.kind == Kind::Image {
+        let b = s.bbox;
+        return inside(poly, (b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0);
     }
     // Uzun düz parçalar az noktayla tutulur; uzunluğa göre örnekle.
     let mut total = 0;
